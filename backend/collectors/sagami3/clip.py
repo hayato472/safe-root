@@ -1,3 +1,4 @@
+
 """国土数値情報の確認用レイヤー。安全判定や公開用データの生成は行わない。"""
 import json
 import shutil
@@ -53,15 +54,46 @@ def select(path, key, cfg):
     if key == "boundary":
         frame = frame[frame["N03_007"].astype(str).isin(cfg["cities"])].copy()
     if not frame.empty:
-        if frame.geometry.isna().any() or not frame.is_valid.all():
-            raise ValueError("欠損または無効な形状があります。QGISで要確認")
-        frame = gpd.clip(frame, mask).to_crs(4326)
+        # 欠損・空の形状を確認
+        if frame.geometry.isna().any() or frame.geometry.is_empty.any():
+            raise ValueError("欠損または空の形状があります")
+
+        # 無効な形状を抽出
+        invalid = ~frame.is_valid
+        invalid_count = int(invalid.sum())
+
+        # 無効な形状を修復
+        if invalid_count > 0:
+            print(f"{key}: {invalid_count}件の無効な形状を修復します")
+
+            frame.loc[invalid, "geometry"] = (
+                frame.loc[invalid, "geometry"].make_valid()
+            )
+
+        # 修復結果を確認
+        if not frame.is_valid.all():
+            raise ValueError("修復できない形状があります")
+
+        if not frame.geom_type.isin(["Polygon", "MultiPolygon"]).all():
+            raise ValueError("面以外の形状があります。要確認")
+
+        # 対象範囲で切り出す
+        frame = gpd.clip(
+            frame,
+            mask,
+            keep_geom_type=True
+        ).to_crs(4326)
+
+        if not frame.is_valid.all():
+            raise ValueError("切り出し後に無効な形状があります")
+
+        # 洪水浸水深ランクを確認
         if key.startswith("flood"):
             ranks = pd.to_numeric(frame["A31b_201"], errors="coerce")
+
             if not ranks.isin(range(1, 7)).all():
                 raise ValueError("想定最大規模のランクが1～6の範囲外です")
     return frame.to_crs(4326), list(names)
-
 
 def clip_one(path, out, key, cfg):
     parts, log = [], []
