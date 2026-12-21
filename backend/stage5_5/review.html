@@ -1,0 +1,181 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:">
+<title>Safe Root　追加の入口調査</title><style>@@CSS@@</style><style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.55 "Yu Gothic UI",Meiryo,sans-serif;color:#18393a;background:#f2f5f4}
+header{background:#113d3c;color:white;padding:12px 20px}header strong{font:bold 21px system-ui}
+.row,header{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+button,input,textarea,select{font:inherit;color:inherit;background:white;border:1px solid #afc1bd;border-radius:6px;padding:7px;width:100%}
+button{width:auto;font-weight:600;cursor:pointer;color:#175451;padding:7px 12px}button:hover{background:#eaf8f4}button:disabled{opacity:.55}
+.primary{background:#006b59;color:white;border-color:#006b59}.primary:hover{background:#005547}
+header button{border:0;background:#d9f6e8}header span{font-size:13px}header b{color:#ffe0a4}
+main{padding:15px 22px;max-width:1640px;margin:auto}h1,h2,h3,p{margin:0}h1{font-size:18px}h2{font-size:16px}h3{font-size:14px}
+.box{background:white;border:1px solid #dae3df;border-radius:10px;padding:14px;min-width:0}
+.grid{display:grid;grid-template-columns:minmax(345px,405px) minmax(0,1fr);gap:13px;margin-top:12px}
+.pad{display:grid;gap:8px;align-content:start}.muted,small,details{font-size:12px;color:#486663}
+.warn{padding:9px 12px;border-radius:7px;color:#724309;background:#fff1d9;font-size:13px}
+#info{white-space:pre-line;overflow-wrap:anywhere;background:#edf5f2;padding:9px;border-radius:7px;font-size:13px}
+#map{background:#f2f3ee;height:clamp(340px,54vh,660px);isolation:isolate;border-radius:7px}
+input[type=checkbox]{width:auto;vertical-align:middle;accent-color:#00765e}label{font-size:13px}a{color:#056758;font-weight:600}
+#msg{color:#90451b;font-weight:600;font-size:13px}#state{font-size:13px;font-weight:bold;color:#007261}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:7px 10px;border-bottom:1px solid #dee7e5;white-space:nowrap}th{background:#edf4f1}
+details{margin-top:9px}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap}
+.bottom{margin-top:12px}.bottom h2{margin-bottom:6px}.bottom p{margin-bottom:10px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}main{padding:10px}.mapbox{grid-row:1}#map{height:340px}header{padding:10px 14px}}
+</style></head>
+<body><header><div><strong>Safe Root</strong>　入口調査　5.5　<b>開発用・実際の避難案内には使用不可</b></div>
+<div class="row"><span id="count"></span><input id="file" type="file" accept=".json" hidden>
+<button id="load">記録を開く</button><button id="save">JSONを保存</button></div></header>
+<main>
+<section class="box pad">
+<div class="row"><h1>追加候補を照合する</h1><span id="state"></span></div>
+<select id="place" aria-label="対象施設"></select>
+<div class="row"><span id="address"></span><div class="row"><a target="_blank" rel="noopener noreferrer" id="source">市の資料 ↗</a>
+<a target="_blank" rel="noopener noreferrer" id="photo">地理院地図の写真 ↗</a><a target="_blank" rel="noopener noreferrer" id="osm">OSM ↗</a></div></div>
+<p class="warn" id="hint"></p>
+</section>
+<div class="grid">
+<section class="box pad">
+<h2>1　一般の歩行者が入口に進める道路点</h2>
+<select id="candidate" aria-label="道路点"></select>
+<div id="info"></div>
+<p class="muted">距離は施設代表点との直線距離の概算です。半径150 mは検索範囲です。適切な点が見つからなければ保留にします。</p>
+<h2>2　照合記録</h2>
+<label>確認日<input type="date" id="date"></label>
+<label>資料名・ページ・写真の撮影時期など<input type="text" id="evidence" maxlength="500" placeholder="確認に使った情報の出典と場所"></label>
+<label>道路点から門・入口までの動線、または保留理由<textarea id="approach" rows="3" maxlength="800" placeholder="道路のどちら側か、門の位置、通路の状況"></textarea></label>
+<label><input type="checkbox" id="entrance"> 対象施設の入口または門を特定した</label>
+<label><input type="checkbox" id="accessible"> 道路点から入口まで一般の歩行者が進める</label>
+<label><input type="checkbox" id="level"> 塀・段差・横断箇所・立入制限を確認した</label>
+<div class="row"><button id="pending">保留</button><button class="primary" id="confirm">この点の照合を記録</button></div>
+<p id="msg" role="status"></p><p class="muted">変更は右上の「JSONを保存」で書き出します。選択点を変更すると照合状態と確認項目はリセットされます。動線も改めて確認してください。</p>
+</section>
+<section class="box mapbox pad">
+<div class="row"><h2>周辺の徒歩道路</h2><div><button id="home">全体</button> <button id="focus">選択点へ</button></div></div>
+<div id="map" aria-label="施設周辺の道路候補"></div>
+<p class="muted">青い円は施設代表点、オレンジは元の仮点、赤い輪は選択点、緑線は選択点への進入区間です。紫の輪は門・障害物などのOSMタグで、対象施設と無関係の場合もあります。塀や建物の一部は未収録です。</p>
+<h3 id="example"></h3>
+<div class="scroll"><table><thead><tr><th>出発・災害</th><th>元の代替先</th><th>この施設</th><th>区域重複</th></tr></thead><tbody id="examples"></tbody></table></div>
+<p class="muted" id="trialNote"></p>
+</section></div>
+<section class="box bottom"><h2 id="changes"></h2>
+<p class="muted">道路は通常の条件を保ち、基準施設だけを候補から外します。距離 ＋ 3 × 区域重複長で、入口の確認記録がある施設から比較しています。開設・受け入れ・安全は判定できません。0 mも安全を意味しません。</p>
+<div class="scroll"><table><thead><tr><th>出発</th><th>想定</th><th>対象から除外</th><th>追加前</th><th>追加後</th><th>重複長（後）</th><th>到達先の数</th></tr></thead><tbody id="results"></tbody></table></div>
+<details><summary>駅の起点から出る区間を確認する</summary><p>前回の厳しい条件では橋・トンネル・階層の要確認区間をすべて除いたため、海老名の3起点からは出発できませんでした。下表は元のグラフの区間です。実際の通行止めを示しません。</p>
+<div class="scroll"><table><thead><tr><th>起点</th><th>隣接するOSM点</th><th>構造物等</th><th>OSM情報</th></tr></thead><tbody id="edges"></tbody></table></div></details>
+<details><summary>出典と表示について</summary>© OpenStreetMap contributors（ODbL）・国土地理院・国土交通省・神奈川県・厚木市・海老名市。開発用に取得済みのデータを加工しています。外部リンクをクリックすると通信します。<pre>@@LICENSE@@</pre></details>
+</section></main>
+<script>@@LEAF@@</script><script id="ctx" type="application/json">@@CONTEXT@@</script>
+<script>
+"use strict";
+const $=s=>document.getElementById(s),D=JSON.parse($("ctx").textContent);
+const schema="sr5.5-road-review-v1",checks=["entrance","accessible","level"],fields=["date","evidence","approach"];
+const ll=([x,y])=>[y,x],fmt=v=>v==null?"―":v.toFixed(1)+" m",eventLabel=k=>k==="flood"?"洪水":"土砂";
+const map=L.map("map",{preferCanvas:true,zoomAnimation:false,minZoom:15,maxZoom:21});
+map.attributionControl.setPrefix(false);map.attributionControl.addAttribution("© OpenStreetMap contributors ・ 国土地理院 ・ Leaflet");
+L.control.scale({imperial:false}).addTo(map);
+const roads=L.layerGroup().addTo(map),selected=L.layerGroup().addTo(map);
+let records=D.records,index=0,dirty=false;
+const current=()=>D.sections[index];
+const pick=()=>current().points.find(p=>p.id===Number($("candidate").value));
+function row(id,values){
+  const tr=document.createElement("tr");
+  for(const v of values){const td=document.createElement("td");td.textContent=v;tr.append(td);}
+  $(id).append(tr);
+}
+function status(){
+  const n=D.sections.filter(x=>records[x.id]?.status==="confirmed").length;
+  $("count").textContent="追加 "+n+" / "+D.sections.length+(dirty?"　未保存":"");
+  $("state").textContent=records[current().id]?.status==="confirmed"?"照合を記録済み":"保留";
+  $("place").replaceChildren();
+  D.sections.forEach((s,i)=>$("place").add(new Option((records[s.id]?.status==="confirmed"?"✓ ":"○ ")+(i+1)+"　"+s.name+(s.station?"　［"+s.station+"］":""),String(i))));
+  $("place").value=String(index);
+}
+function capture(ok=false){
+  const r={status:ok?"confirmed":"pending",osm_node:pick()?.id??null};
+  for(const k of fields)r[k]=$(k).value.trim();
+  for(const k of checks)r[k]=$(k).checked;
+  records[current().id]=r;dirty=true;$("msg").textContent="";status();
+}
+function highlight(){
+  selected.clearLayers();const p=pick(),s=current();
+  $("focus").disabled=!p;
+  $("osm").href="https://www.openstreetmap.org/"+(p?"node/"+p.id:"#map=19/"+s.point[1]+"/"+s.point[0]);
+  if(!p){$("info").textContent="地図かリストから選択してください。元の仮点も自動では確定しません。";return;}
+  $("info").textContent=["OSM "+p.id+"　代表点から約 "+fmt(p.gap_m),"進入元 "+p.incoming.length+" 点　"+p.incoming.join("、"),p.tags,...p.ways].filter(Boolean).join("\n");
+  for(const from of p.from){
+    L.polyline([ll(from),ll(p.point)],{color:"#007d63",weight:4,interactive:false}).addTo(selected);
+  }
+  L.circleMarker(ll(p.point),{radius:12,fill:false,color:"#c73937",weight:3,interactive:false}).addTo(selected);
+}
+function choose(id){
+  $("candidate").value=String(id);
+  for(const k of checks)$(k).checked=false;
+  capture();highlight();
+}
+function home(){map.fitBounds(L.latLng(ll(current().point)).toBounds(340),{padding:[15,15],animate:false});}
+function show(i){
+  index=i;const s=current(),r=records[s.id]||{};
+  status();$("msg").textContent="";$("address").textContent=s.address+"　対象 "+s.events.map(eventLabel).join("・");
+  $("hint").textContent=s.hint+"　未照合グループの上位3件への出現は通常 "+s.normal+" 回、直前閉鎖 "+s.last+" 回。";
+  $("source").href=s.source;$("photo").href="https://maps.gsi.go.jp/#19/"+s.point[1]+"/"+s.point[0]+"/&base=ort&ls=ort&disp=1";
+  for(const k of fields)$(k).value=r[k]||"";
+  for(const k of checks)$(k).checked=r[k]===true;
+  $("candidate").replaceChildren();$("candidate").add(new Option("道路点を選択",""));
+  roads.clearLayers();selected.clearLayers();home();
+  L.polyline(s.roads.map(line=>line.map(ll)),{color:"#849b99",weight:2,interactive:false}).addTo(roads);
+  L.circleMarker(ll(s.point),{radius:10,color:"#324eaa",fillOpacity:.12,weight:3,interactive:false}).addTo(roads);
+  for(const q of s.extras){
+    const label=document.createElement("span");label.textContent=q.label+" "+q.id;
+    L.circleMarker(ll(q.point),{radius:8,color:"#905a9b",fill:false}).bindTooltip(label).addTo(roads);
+  }
+  for(const p of s.points)$("candidate").add(new Option((p.current?"仮点　":"")+p.id+"　"+fmt(p.gap_m)+"　進入元 "+p.incoming.length,String(p.id)));
+  for(const p of s.points.slice().reverse()){
+    const dot=L.circleMarker(ll(p.point),{radius:p.current?7:4,color:"white",weight:1,fillOpacity:1,fillColor:p.current?"#ca7b12":"#334d51"});
+    dot.bindTooltip(String(p.id)+"　"+fmt(p.gap_m));dot.on("click",()=>choose(p.id));dot.addTo(roads);
+  }
+  $("candidate").value=r.osm_node?String(r.osm_node):"";highlight();
+  $("example").textContent=s.station?"基準施設が使えない場合の試算":"この施設の出現条件";
+  $("examples").replaceChildren();
+  for(const x of s.trials)row("examples",[x.station+"・"+eventLabel(x.event),fmt(x.previous?.m),fmt(x.point.m),fmt(x.point.overlap)]);
+  $("trialNote").textContent=s.trials.length?"計算した道路点は "+s.tested_node+"。操作中の変更は、保存後に apply を実行すると反映されます。":"上の出現回数を参考にしてください。全施設の比較は apply 後の comparison.html にあります。";
+}
+$("place").onchange=()=>show(Number($("place").value));
+$("candidate").onchange=()=>choose($("candidate").value);
+$("focus").onclick=()=>{if(pick())map.setView(ll(pick().point),19,{animate:false});};$("home").onclick=home;
+for(const k of [...fields,...checks])$(k).oninput=()=>capture();
+$("pending").onclick=()=>{capture();$("msg").textContent="保留を記録しました。JSONを保存してください。";};
+$("confirm").onclick=()=>{
+  const day=new Date(Date.now()+32400000).toISOString().slice(0,10);
+  if(!pick()||fields.some(k=>!$(k).value.trim())||$("date").value>day||checks.some(k=>!$(k).checked)){
+    $("msg").textContent="道路点・確認日・出典・動線・3項目を確認してください。未確認なら保留にできます。";return;
+  }
+  capture(true);$("msg").textContent="記録しました。JSONを保存してください。";
+};
+$("save").onclick=()=>{
+  const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify({schema,version:D.version,records},null,2)],{type:"application/json"}));
+  a.href=url;a.download="additional-review.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+  dirty=false;status();$("msg").textContent="保存先のファイル名を確認してください。";
+};
+$("load").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  try{
+    const f=e.target.files[0];if(!f)return;
+    const x=JSON.parse(await f.text());
+    if(x.schema!==schema||x.version!==D.version||!x.records)throw Error("記録の種類または版が異なります。");
+    for(const [id,r] of Object.entries(x.records)){
+      const s=D.sections.find(v=>v.id===id);
+      if(!s||(r.osm_node!=null&&!s.points.some(p=>p.id===r.osm_node)))throw Error("対象外の施設または道路点です。");
+    }
+    if(dirty&&!confirm("未保存の変更を破棄しますか？"))return;
+    records=x.records;dirty=false;show(0);
+  }catch(e){$("msg").textContent=e.message;}finally{$("file").value="";}
+};
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+const label=x=>x?x.name+" "+fmt(x.m):"到達先なし";
+$("changes").textContent="施設自体を使えない場合　／　"+(D.mode==="prepare"?"追加前の基準値":"追加後の第一候補の変化 "+D.summary.changed_first+" / "+D.rows.length);
+for(const x of D.rows)row("results",[x.origin,eventLabel(x.event),x.excluded,label(x.before),D.mode==="prepare"?"未計算":label(x.after),D.mode==="prepare"?"―":fmt(x.after?.overlap),D.mode==="prepare"?x.before_count:x.before_count+" → "+x.after_count]);
+for(const s of D.starts)for(const x of s.edges)row("edges",[s.name,x.to,x.structure?"要確認":"対象外",x.tags.join("、")]);
+show(0);
+</script></body></html>
