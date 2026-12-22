@@ -5,16 +5,18 @@ import json
 from pathlib import Path
 import sys
 
-from flask import Flask, Response, send_from_directory
+from flask import Flask, Response, request as flask_request, send_from_directory
 from werkzeug.test import Client
 
 HERE = Path(__file__).resolve()
 ROOT = HERE.parents[2]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "backend"))
+sys.path.insert(0, str(HERE.parent))
 from app import app as base  # noqa: E402
 from stage8_5 import contract as c  # noqa: E402
 from stage9 import gateway as g  # noqa: E402
+import a33  # noqa: E402
 
 
 def require(ok, message):
@@ -52,6 +54,15 @@ def build_app(port, root=ROOT, frontend=None):
             return Response(status=404)
         return send_from_directory(assets, name)
 
+    @web.get("/dev-data/a33")
+    def landslide_layer():
+        if flask_request.query_string:
+            return Response(status=400)
+        try:
+            return Response(a33.payload(root), mimetype="application/json")
+        except (ValueError, OSError, KeyError, TypeError, IndexError):
+            return Response('{"error":"data_unavailable"}', status=503, mimetype="application/json")
+
     @web.after_request
     def safe_headers(response):
         response.headers.update({
@@ -70,7 +81,7 @@ def build_app(port, root=ROOT, frontend=None):
     mounted = g.create_gateway(pages, source, cases, {}, port)
     def app(env, start):
         path = env.get("PATH_INFO", "")
-        if path in ("/", "/api/health", g.API, g.OPTIONS) or path.startswith("/assets/"):
+        if path in ("/", "/api/health", "/dev-data/a33", g.API, g.OPTIONS) or path.startswith("/assets/"):
             return mounted(env, start)
         return Response(status=404)(env, start)
     client = Client(app)

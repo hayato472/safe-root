@@ -1,8 +1,12 @@
 import { useEffect, useRef } from 'react'
+import { ReferenceMap } from './HomeScreen'
 import type { Site } from './HomeScreen'
 import type { Origin } from './OriginScreen'
 import { DATASET } from '../services/route-state.mjs'
 import { useRouteReview } from '../services/useRouteReview'
+import { useA33Overlay } from '../services/useA33Overlay'
+import { A33Panel } from './A33Panel'
+import places from '../data/places.json'
 
 export type Disaster = 'flood' | 'slide'
 type Props = {
@@ -18,7 +22,17 @@ type Props = {
 export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onSearch, onHome }: Props) {
   const title = useRef<HTMLHeadingElement>(null)
   const api = useRouteReview()
+  const hazard = useA33Overlay()
   const details = api.result?.details
+  const matching = places.sites.filter(item => item.id === site.id)
+  const canonical = matching.length === 1 ? matching[0] : null
+  const mapSite = places.dataset === DATASET && canonical &&
+    canonical.name === site.name && canonical.address === site.address &&
+    Array.isArray(site.xy) && site.xy.length === 2 &&
+    canonical.xy.length === 2 && canonical.xy.every(Number.isFinite) &&
+    canonical.xy.every((value, index) => value === site.xy[index]) &&
+    canonical.xy[0] >= 0 && canonical.xy[0] <= 7170 &&
+    canonical.xy[1] >= 0 && canonical.xy[1] <= 6657 ? canonical : null
   const contact = (value?: boolean | null) => value == null ? '未判定' : value ? '重なりあり' : '収録区域との重なりなし'
   const reasons = {
     station_trial_only: '駅構内と道路の接続は試験段階です。',
@@ -74,6 +88,18 @@ export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onS
         <p className="review-id">施設ID　{site.id}</p>
       </section>
 
+      <section className="review-map-section" aria-labelledby="review-map-title">
+        <div className="map-heading"><h2 id="review-map-title">選択した施設の参考地図</h2><span>表示用データ</span></div>
+        <A33Panel state={hazard.state} visible={hazard.visible}
+          onToggle={() => hazard.setVisible(!hazard.visible)} onRetry={hazard.retry} />
+        {mapSite ? <ReferenceMap key={mapSite.id + ':' + mapSite.xy.join(',')} selected={mapSite}
+          hazard={hazard.state === 'ready' && hazard.visible ? hazard.data : null} /> :
+          <p className="review-map-error" role="alert">施設情報を照合できないため、地図を表示できません。</p>}
+        <p className="map-note">施設の表示位置は概略です。実際の入口・現在地・経路は表示していません。</p>
+        <p className="map-note hazard-source">出典　国土交通省「国土数値情報（土砂災害警戒区域データ A33-25）」を加工。取得データの同梱資料では2025年6月末時点。区域は随時変更されます。
+          <a href="https://www.pref.kanagawa.jp/docs/jy2/dosyaho/terms.html" target="_blank" rel="noreferrer"> 神奈川県の情報を確認</a></p>
+      </section>
+
       <section className="review-status" aria-labelledby="review-status-title">
         <h2 id="review-status-title">確認状況</h2>
         {api.optionsState === 'loading' && <p role="status">地点一覧とデータの版を照合しています。</p>}
@@ -102,7 +128,7 @@ export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onS
         <p>施設への接続、実際の通行可否、施設の開設状況は確認していません。</p>
       </section>
       <div className="review-placeholder">
-        <strong>経路・ハザードの地図は準備中です</strong>
+        <strong>経路・洪水浸水想定区域は準備中です</strong>
         <p>実際の浸水や通行可否は確認できません。</p>
       </div>
       <button className="review-nav" disabled>ナビ開始（未対応）</button>
