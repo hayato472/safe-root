@@ -2,7 +2,7 @@ import {useRef,useState,useEffect} from 'react'
 import {I} from './Icons'
 import {draft} from './logic.mjs'
 
-function Sketch({stops,detour,compare=false}:{stops:string[],detour:boolean,compare?:boolean}) {
+export function Sketch({stops,detour,compare=false}:{stops:string[],detour:boolean,compare?:boolean}) {
   const points=(alt:boolean)=>draft(stops,alt).path.map(([x,y])=>x*32+','+y*30).join(' ')
   const route=(alt:boolean)=><polyline points={points(alt)} fill="none" stroke={alt?'#5c57b1':'#007768'} strokeWidth={6} strokeLinejoin="round" strokeLinecap="round"/>
   return <svg className="sketch" viewBox="0 0 320 210" role="img" aria-label="実際の地域と無関係な架空の経路図">

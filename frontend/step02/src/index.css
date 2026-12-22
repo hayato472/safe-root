@@ -1,0 +1,25 @@
+/* 全画面共通の色と基本設定 */
+:root {
+  font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
+  color: #132f3f;
+  background: #f3f7f7;
+  --green: #007c4b;
+  --green-dark: #005e3a;
+  --muted: #506772;
+  --line: #d6e1e3;
+  --focus: #075eac;
+  line-height: 1.6;
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; }
+body, h1, h2, p, fieldset, legend, dl, dd { margin: 0; padding: 0; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; background: transparent; border: 0; padding: 0; }
+button, label { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+button:active { transform: translateY(1px); }
+img, svg { display: block; }
+svg { flex-shrink: 0; }
+h1, h2, legend, strong { font-weight: 700; }

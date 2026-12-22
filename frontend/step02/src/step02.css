@@ -1,0 +1,177 @@
+/* STEP 01 の配色と余白を引き継ぐ */
+.route-editor figure { max-width: 560px; margin: 16px auto 22px; }
+.route-sketch { position: relative; border: 1px solid var(--line); border-radius: 12px; background: #fbfcfa; overflow: hidden; }
+.route-sketch > svg { display: block; width: 100%; height: auto; }
+.route-pin, .route-pin:active {
+  position: absolute; transform: translate(-50%, -50%); width: 40px; height: 40px;
+  border: 2px dashed #426661; border-radius: 50%; font-weight: bold;
+  color: #244642; background: white;
+}
+.route-pin[aria-pressed="true"] { border-style: solid; background: #ffcd47; color: #372c0c; }
+.route-editor figcaption { text-align: center; font-weight: 650; margin-top: 8px; }
+.waypoints { list-style: none; margin: 8px 0; padding: 0; }
+.waypoints li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding: 6px 0; }
+.waypoints span { flex: 1; min-width: 6em; }
+.waypoints button { padding: 8px; min-height: 44px; color: var(--green-dark); font-weight: 650; }
+.waypoints button:disabled { color: #758286; opacity: .65; cursor: default; }
+.route-editor > .link { margin-top: 12px; }
+.location-map { margin-top: 24px; }
+.selection-map {
+  margin: 10px 0 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+}
+.selection-map .map {
+  position: relative;
+  isolation: isolate;
+  height: clamp(210px, 38vw, 325px);
+  overflow: hidden;
+  background: #e0e8e6;
+}
+.selection-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.selection-map .station, .selection-map .pin, .selection-map .me { position: absolute; }
+.selection-map .station {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  transform: translate(-50%, 3px);
+  color: #203c4c;
+  background: #fffefaed;
+  border-radius: 4px;
+  padding: 1px 4px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.selection-map .me {
+  width: 16px;
+  height: 16px;
+  transform: translate(-50%, -50%);
+  border: 3px solid white;
+  border-radius: 50%;
+  background: #1759b1;
+  box-shadow: 0 0 0 2px #1759b1;
+}
+.selection-map .pin { transform: translate(-50%, -100%); }
+.selection-map .teardrop {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  color: white;
+  background: #ab3343;
+  border: 2px solid white;
+  border-radius: 50% 50% 50% 3px;
+  transform: rotate(-45deg);
+}
+.selection-map .teardrop svg { transform: rotate(45deg); }
+.selection-map .osm {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: #fffffff0;
+  color: #304d57;
+  padding: 2px 6px;
+  font-size: 11px;
+}
+.selection-map figcaption { display: grid; gap: 2px; padding: 10px 14px; font-size: .91rem; }
+.selection-map .start-symbol { color: #1759b1; }
+.selection-map .site-symbol { color: #ab3343; }
+.topbar-inner { flex-wrap: wrap; }
+.content, .hint, .count, .hero h1, .hero p, .notice, .help { overflow-wrap: anywhere; }
+.hint, small { display: block; font-size: .86rem; color: var(--muted); font-weight: 500; }
+.hint { margin-top: 10px; }
+small { margin-top: 3px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.center { text-align: center; }
+.field-title, .summary, .link, .example, .searchbox, .results button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.field-title { font-size: 1.05rem; font-weight: 700; margin-bottom: 9px; }
+.field-title svg, .results svg { color: var(--green-dark); }
+select, .searchbox {
+  background: white;
+  border: 1px solid #819da4;
+  border-radius: 12px;
+  min-height: 54px;
+  padding: 0 14px;
+  color: inherit;
+  width: 100%;
+  font: inherit;
+}
+select { text-overflow: ellipsis; }
+.link, .searchbox button {
+  color: var(--green-dark);
+  font-weight: 700;
+  min-height: 46px;
+  font-size: .96rem;
+}
+.link:hover, .searchbox button:hover { text-decoration: underline; }
+.wide { margin-top: 8px; width: 100%; justify-content: center; }
+.summary {
+  background: #edf7f4;
+  border-radius: 12px;
+  padding: 13px 16px;
+  margin: 7px 0 22px;
+  flex-wrap: wrap;
+}
+.summary b {
+  color: #075942;
+  background: white;
+  border: 1px solid #b6dacf;
+  border-radius: 7px;
+  padding: 3px 9px;
+  font-size: .9rem;
+}
+.summary div { font-weight: 650; min-width: 0; }
+.searchbox { color: var(--muted); }
+.searchbox input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  border: 0;
+  color: #132f3f;
+  background: transparent;
+  padding: 12px 0;
+}
+.searchbox input::placeholder { color: #5f727c; }
+.searchbox input::-webkit-search-cancel-button { display: none; }
+.searchbox:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.searchbox input:focus { outline: none; }
+.searchbox:has(input:disabled) { background: #f0f4f5; }
+.count { color: var(--muted); font-weight: 650; font-size: .93rem; margin: 20px 0 10px; }
+.results { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 13px; }
+.results li + li { border-top: 1px solid var(--line); }
+.results button {
+  width: 100%;
+  text-align: left;
+  font-weight: 650;
+  padding: 15px 16px;
+  min-height: 70px;
+  gap: 14px;
+  border-radius: 12px;
+}
+.results button:hover { background: #edf8f2; }
+.results span { flex: 1; min-width: 0; }
+.empty { border: 1px dashed #87a3a9; border-radius: 12px; padding: 14px 17px 7px; }
+.example { margin-top: 14px; padding-block: 12px; min-height: 48px; cursor: pointer; font-size: .91rem; }
+.example input { flex-shrink: 0; margin: 0; width: 19px; height: 19px; accent-color: var(--green-dark); }
+@media (max-width: 640px) {
+  .results button { gap: 9px; padding: 13px 12px; }
+  .searchbox, select { padding-inline: 10px; }
+  .summary { padding: 12px; }
+  .summary div { font-size: .93rem; }
+  .topbar-inner { padding-block: 8px; }
+  .content:has(.results, .empty) { padding-top: 7px; }
+}
+@media (max-width: 23rem) {
+  .hero { background-size: auto 68px; }
+  .choices .choice { padding-inline: 2px; }
+  .tick { right: 6px; }
+}
+@media (max-width: 18rem) {
+  .choices, .status dl { grid-template-columns: 1fr; }
+  .status dl div + div { border: 0; margin-top: 8px; }
+  .help { margin: 0; }
+}
