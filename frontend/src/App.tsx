@@ -2,16 +2,22 @@ import { useEffect, useState } from 'react'
 import { HomeScreen } from './pages/HomeScreen'
 import type { Site } from './pages/HomeScreen'
 import { SearchScreen } from './pages/SearchScreen'
+import { ReviewScreen } from './pages/ReviewScreen'
+import type { Disaster } from './pages/ReviewScreen'
 import './App.css'
 
 export default function App() {
-  const [page, setPage] = useState<'home' | 'search'>('home')
+  const [page, setPage] = useState<'home' | 'search' | 'review'>('home')
   const [site, setSite] = useState<Site | null>(null)
+  const [disaster, setDisaster] = useState<Disaster>('flood')
 
   useEffect(() => {
     // この画面を開き直した時はホームから開始する。
     history.replaceState({ ...history.state, safeRootPage: 'home' }, '', location.pathname + location.search)
-    const change = (event: PopStateEvent) => setPage(event.state?.safeRootPage === 'search' ? 'search' : 'home')
+    const change = (event: PopStateEvent) => {
+      const value = event.state?.safeRootPage
+      setPage(value === 'search' || value === 'review' ? value : 'home')
+    }
     window.addEventListener('popstate', change)
     return () => window.removeEventListener('popstate', change)
   }, [])
@@ -22,13 +28,23 @@ export default function App() {
   }
   function home() {
     if (history.state?.safeRootPage === 'search') history.back()
-    else setPage('home')
+    else {
+      history.pushState({ ...history.state, safeRootPage: 'home' }, '', location.pathname + location.search)
+      setPage('home')
+    }
   }
   function select(selected: Site) {
     setSite(selected)
-    home()
+    history.pushState({ ...history.state, safeRootPage: 'review' }, '', '#review')
+    setPage('review')
   }
-  return page === 'search'
-    ? <SearchScreen onBack={home} onSelect={select} />
-    : <HomeScreen site={site} setSite={setSite} onSearch={openSearch} />
+  function review() {
+    if (!site) return
+    history.pushState({ ...history.state, safeRootPage: 'review' }, '', '#review')
+    setPage('review')
+  }
+  if (page === 'search') return <SearchScreen onBack={home} onSelect={select} />
+  if (page === 'review' && site) return <ReviewScreen site={site} disaster={disaster}
+    onDisaster={setDisaster} onSearch={openSearch} onHome={home} />
+  return <HomeScreen site={site} setSite={setSite} onSearch={openSearch} onReview={review} />
 }

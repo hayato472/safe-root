@@ -97,3 +97,41 @@ dialog p { font-size:.9rem; line-height:1.7; }
 .sr-empty { text-align:center; border:1px solid #dce7e3; border-radius:11px; padding:24px 14px; }
 .sr-empty p { color:#536c71; font-size:.84rem; line-height:1.6; }
 @media (max-width:360px) { .sr-main { padding-inline:12px; } .sr-result { padding:10px; gap:8px; } }
+
+/* ④ 選択した避難施設の確認 */
+.home-review { width:100%; margin-top:10px; min-height:44px; display:flex; align-items:center; justify-content:center; gap:8px; color:#006b42; border:1px solid #a5d3bc; border-radius:8px; font-weight:700; background:white; }
+.home-review:hover { background:#e7f6ed; }
+.review-main { padding:18px 16px 30px; }
+.review-heading { display:flex; justify-content:space-between; align-items:end; gap:8px; }
+.review-heading p { margin:0 0 2px; color:#577279; font-size:.8rem; }
+.review-heading span { color:#647c80; font-size:.76rem; white-space:nowrap; }
+.review-heading h1:focus { outline:none; }
+.review-disasters { margin:20px 0 0; padding:0; border:0; min-width:0; }
+.review-disasters legend { font-size:1rem; font-weight:700; }
+.review-disasters p { margin:4px 0 10px; font-size:.82rem; color:#536c71; }
+.review-choices { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.review-choices label { position:relative; cursor:pointer; }
+.review-choices input { position:absolute; opacity:0; width:1px; height:1px; }
+.review-choices span { display:grid; place-items:center; min-height:49px; border:1px solid #b7c9c2; border-radius:10px; font-weight:700; background:white; }
+.review-choices input:checked + span { border:2px solid #007c4b; color:#006b42; background:#e9f7ef; }
+.review-choices input:focus-visible + span { outline:3px solid var(--focus); outline-offset:2px; }
+.review-site,.review-status { margin-top:20px; border:1px solid #dce7e3; border-radius:12px; padding:14px; }
+.review-site { border-left:4px solid #168758; background:#f9fcfa; }
+.review-kicker { font-size:.76rem; font-weight:700; color:#36685b; margin:0 0 4px; }
+.review-site h2 { font-size:1.08rem; line-height:1.5; overflow-wrap:anywhere; }
+.review-address,.review-id { color:#526c72; font-size:.85rem; margin:6px 0 0; overflow-wrap:anywhere; }
+.review-id { font-size:.75rem; }
+.review-status dl { display:grid; grid-template-columns:repeat(3,1fr); margin:10px 0; background:#f1f6f4; border-radius:9px; text-align:center; }
+.review-status dl div { padding:9px 5px; min-width:0; }
+.review-status dl div+div { border-left:1px solid #dce7e3; }
+.review-status dt { font-size:.75rem; color:#587176; }
+.review-status dd { margin:3px 0 0; font-size:.93rem; font-weight:700; }
+.review-status>p,.review-placeholder p { font-size:.81rem; color:#526c72; margin:6px 0 0; line-height:1.6; }
+.review-placeholder { margin-top:16px; background:#f4f7f6; border:1px dashed #b9cac4; border-radius:10px; padding:16px; text-align:center; }
+.review-placeholder strong { color:#435e60; font-size:.88rem; }
+.review-nav,.review-search { width:100%; min-height:48px; border-radius:9px; font-weight:700; margin-top:10px; }
+.review-nav { background:#e3ebe7; color:#5f7169; cursor:not-allowed; }
+.review-search { border:1px solid #168758; color:#006b42; background:#fff; }
+.review-search:hover { background:#eaf7ef; }
+.review-source { color:#647b7c; font-size:.73rem; margin:16px 0 0; }
+@media (max-width:360px) { .review-main { padding-inline:12px; } .review-status dt { font-size:.69rem; } }

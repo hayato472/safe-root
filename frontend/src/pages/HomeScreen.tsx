@@ -91,8 +91,8 @@ function ReferenceMap({ onPick }: { onPick: (site: Site) => void }) {
   </div>
 }
 
-export function HomeScreen({ site, setSite, onSearch }: {
-  site: Site | null, setSite: (site: Site | null) => void, onSearch: () => void
+export function HomeScreen({ site, setSite, onSearch, onReview }: {
+  site: Site | null, setSite: (site: Site | null) => void, onSearch: () => void, onReview: () => void
 }) {
   const info = useRef<HTMLDialogElement>(null)
   useEffect(() => { document.title = 'ホーム | Safe Root 開発版' }, [])
@@ -121,10 +121,11 @@ export function HomeScreen({ site, setSite, onSearch }: {
         <h2 id="site-name">{site.name}</h2><p>{site.address}</p>
         <div className="site-status">開設状況 不明　｜　災害別の適否 未確認</div>
         <small>施設ID　{site.id}</small>
+        <button className="home-review" onClick={onReview}>選択した施設を確認する <Icon name="arrow" /></button>
       </section>}
       <section className="actions" aria-labelledby="actions-title">
         <h2 id="actions-title">避難先を探す</h2>
-        <p>登録済み施設の検索ができます。経路の確認は開発中です。</p>
+        <p>登録済み施設の検索と施設情報の確認ができます。経路の確認は開発中です。</p>
         <button className="primary" disabled>現在地から避難先を探す <Icon name="arrow" /></button>
         <button className="search sr-enabled" onClick={onSearch}><Icon name="search" /> キーワードで施設を検索 <Icon name="arrow" /></button>
       </section>

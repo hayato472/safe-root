@@ -85,7 +85,7 @@ export function SearchScreen({ onBack, onSelect }: Props) {
     input.current?.focus()
   }
   return <div className="app-shell">
-    <header className="sr-header"><button className="sr-back" onClick={onBack}>← ホームへ戻る</button>
+    <header className="sr-header"><button className="sr-back" onClick={onBack}>← 戻る</button>
       <span className="dev-badge">開発版</span></header>
     <p className="dev-warning"><strong>開発中のため、実際の避難案内には使えません。</strong></p>
     <main className="sr-main">
