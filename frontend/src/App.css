@@ -141,3 +141,15 @@ dialog p { font-size:.9rem; line-height:1.7; }
 .origin-review-change { margin-top:8px; }
 .origin-results { margin-top:20px; }
 .origin-active { color:#006b42; font-size:.75rem; font-weight:700; white-space:nowrap; }
+.review-status dl { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.review-status dl div:nth-child(3) { border-left:0; }
+.review-status dl div:nth-child(n+3) { border-top:1px solid #dce7e3; }
+.review-status dd { overflow-wrap:anywhere; line-height:1.4; }
+.review-lookup { width:100%; min-height:48px; margin-top:12px; padding:9px 12px; background:#007c4b; color:white; border-radius:9px; font-weight:700; }
+.review-lookup:disabled { background:#e3ebe7; color:#566961; cursor:not-allowed; }
+.review-lookup:not(:disabled):hover { background:#005e3a; }
+.api-result { margin-top:13px; border:1px solid #dce7e3; border-radius:9px; padding:10px; overflow-wrap:anywhere; }
+.api-result strong { font-size:.85rem; }
+.api-result p,.api-error p { color:#425e61; font-size:.84rem; line-height:1.6; margin:5px 0; }
+.api-error { margin-top:10px; padding:10px; background:#fff4dc; border-radius:8px; }
+.api-error button { color:#006b42; min-height:44px; font-weight:700; text-decoration:underline; }

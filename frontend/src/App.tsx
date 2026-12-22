@@ -53,7 +53,7 @@ export default function App() {
   if (page === 'search') return <SearchScreen onBack={home} onSelect={select} />
   if (page === 'origin') return <OriginScreen selected={origin} onBack={() => history.back()}
     onSelect={item => { setOrigin(item); history.back() }} />
-  if (page === 'review' && site) return <ReviewScreen site={site} disaster={disaster}
+  if (page === 'review' && site) return <ReviewScreen key={site.id + '|' + (origin?.id ?? '') + '|' + disaster} site={site} disaster={disaster}
     origin={origin} onOrigin={openOrigin} onDisaster={setDisaster} onSearch={openSearch} onHome={home} />
   return <HomeScreen site={site} setSite={setSite} onSearch={openSearch} onReview={review}
     origin={origin} onOrigin={openOrigin} />

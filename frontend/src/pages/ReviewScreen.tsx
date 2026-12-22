@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react'
 import type { Site } from './HomeScreen'
 import type { Origin } from './OriginScreen'
+import { DATASET } from '../services/route-state.mjs'
+import { useRouteReview } from '../services/useRouteReview'
 
 export type Disaster = 'flood' | 'slide'
 type Props = {
@@ -15,6 +17,14 @@ type Props = {
 
 export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onSearch, onHome }: Props) {
   const title = useRef<HTMLHeadingElement>(null)
+  const api = useRouteReview()
+  const details = api.result?.details
+  const contact = (value?: boolean | null) => value == null ? '未判定' : value ? '重なりあり' : '収録区域との重なりなし'
+  const reasons = {
+    station_trial_only: '駅構内と道路の接続は試験段階です。',
+    road_conflict: '道路との接続に確認が必要です。',
+    graph_gap: '道路データの接続に欠落があります。',
+  }
   useEffect(() => {
     document.title = '施設の確認 | Safe Root 開発版'
     title.current?.focus({ preventScroll: true })
@@ -22,7 +32,7 @@ export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onS
   }, [])
   return <div className="app-shell">
     <header className="sr-header">
-      <button className="sr-back" onClick={onHome}>← ホームへ戻る</button>
+      <button className="sr-back" onClick={() => { api.reset(); onHome() }}>← ホームへ戻る</button>
       <span className="dev-badge">開発版</span>
     </header>
     <p className="dev-warning"><strong>開発中のため、実際の避難案内には使えません。</strong></p>
@@ -34,16 +44,16 @@ export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onS
 
       <fieldset className="review-disasters">
         <legend>災害の種類</legend>
-        <p>判定を照会するときの条件です。現在はAPI未接続です。</p>
+        <p>判定を照会するときの条件です。変更すると前の結果を消去します。</p>
         <div className="review-choices">
           <label>
             <input type="radio" name="disaster" value="flood"
-              checked={disaster === 'flood'} onChange={() => onDisaster('flood')} />
+              checked={disaster === 'flood'} onChange={() => { api.reset(); onDisaster('flood') }} />
             <span>洪水</span>
           </label>
           <label>
             <input type="radio" name="disaster" value="slide"
-              checked={disaster === 'slide'} onChange={() => onDisaster('slide')} />
+              checked={disaster === 'slide'} onChange={() => { api.reset(); onDisaster('slide') }} />
             <span>土砂災害</span>
           </label>
         </div>
@@ -53,7 +63,7 @@ export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onS
         <p className="review-kicker">検査用の出発地点</p>
         <h2 id="review-origin-title">{origin?.name ?? '未選択'}</h2>
         <p className="review-id">{origin?.id ?? '現在地は取得していません'}</p>
-        <button className="origin-change origin-review-change" onClick={onOrigin}>
+        <button className="origin-change origin-review-change" onClick={() => { api.reset(); onOrigin() }}>
           {origin ? '出発地点を変更' : '出発地点を選択'}
         </button>
       </section>
@@ -66,20 +76,38 @@ export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onS
 
       <section className="review-status" aria-labelledby="review-status-title">
         <h2 id="review-status-title">確認状況</h2>
+        {api.optionsState === 'loading' && <p role="status">地点一覧とデータの版を照合しています。</p>}
+        {api.optionsState === 'error' && <div className="api-error" role="alert">
+          <p>地点一覧を確認できません。検査用サーバーと接続を確認してください。条件が整ったら再照合できます。</p>
+          <button onClick={api.reload}>地点一覧を再照合</button>
+        </div>}
+        {api.optionsState === 'ready' && <p>地点一覧とデータの版を照合済みです。</p>}
+        <button className="review-lookup" disabled={!origin || api.optionsState !== 'ready' || api.result?.status === 'pending'}
+          onClick={() => { if (origin) api.run({origin_id: origin.id, site_id: site.id, event: disaster}) }}>
+          {api.result?.status === 'pending' ? '照会中…' : 'この条件で判定を照会'}
+        </button>
+        {!origin && <p>照会するには出発地点を選択してください。</p>}
+        <div className="api-result" aria-live="polite" aria-atomic="true">
+          <strong>検査結果　{api.result?.status ?? 'idle'}</strong>
+          <p>{api.result?.text ?? '地点と災害種別を選んでください。'}</p>
+          {details?.reason && <p>{reasons[details.reason]}（{details.reason}）</p>}
+        </div>
         <dl>
-          <div><dt>災害別の適否</dt><dd>未照会</dd></div>
+          <div><dt>出発側</dt><dd>{contact(details?.origin_contact)}</dd></div>
+          <div><dt>到着側</dt><dd>{contact(details?.destination_contact)}</dd></div>
           <div><dt>開設状況</dt><dd>不明</dd></div>
           <div><dt>経路案内</dt><dd>なし</dd></div>
         </dl>
+        <p>「収録区域との重なりなし」でも、収録範囲外の危険や現在の道路状況は判断できません。</p>
         <p>施設への接続、実際の通行可否、施設の開設状況は確認していません。</p>
       </section>
       <div className="review-placeholder">
         <strong>経路・ハザードの地図は準備中です</strong>
-        <p>この画面は、対象区域や実際の危険を判定したものではありません。</p>
+        <p>実際の浸水や通行可否は確認できません。</p>
       </div>
       <button className="review-nav" disabled>ナビ開始（未対応）</button>
-      <button className="review-search" onClick={onSearch}>別の施設を探す</button>
-      <p className="review-source">施設データ 2026年12月21日版<br />出典　国土地理院「指定緊急避難場所」</p>
+      <button className="review-search" onClick={() => { api.reset(); onSearch() }}>別の施設を探す</button>
+      <p className="review-source">検査データ {DATASET}<br />施設データ 2026年12月21日版<br />出典　国土地理院「指定緊急避難場所」</p>
     </main>
   </div>
 }
