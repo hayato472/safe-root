@@ -1,184 +1,218 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
+/* ヘッダーと画面の幅 */
+.wrap {
+  width: min(100% - 48px, 820px);
+  margin-inline: auto;
+}
+
+.topbar { background: white; border-bottom: 1px solid var(--line); }
+.topbar-inner, .brand, .help, .hero p, .notice, .section-heading,
+.section-heading span, .locations dt, .action, .selection, .selection span {
+  display: flex;
+  align-items: center;
+}
+.topbar-inner { min-height: 70px; gap: 16px; }
+.brand {
+  gap: 4px;
+  font: 800 24px/.8 Arial, sans-serif;
+  letter-spacing: -.045em;
+  color: #122d54;
+}
+.brand b { color: #00844c; }
+.dev-label {
+  font-size: .78rem;
+  font-weight: 700;
   border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
-
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+  padding: 2px 9px;
+  color: #405866;
+  background: #edf2f4;
 }
+.help {
+  margin-left: auto;
+  color: #385563;
+  gap: 7px;
+  min-height: 44px;
+  font-size: .89rem;
+  font-weight: 600;
+}
+.help:hover { text-decoration: underline; }
 
+/* 上部の風景はイラスト。現在地や経路の地図は表示しない。 */
+main.wrap {
+  background: white;
+  margin-block: 28px 42px;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 22px #22404308;
+}
 .hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
-  }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
-}
-
-#center {
+  border-radius: 21px 21px 0 0;
+  min-height: 158px;
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+  justify-content: center;
+  align-items: flex-start;
+  padding: 20px 36px;
+  background: #e8f7f4 url('./assets/sagami-view.svg') right bottom / auto 100% no-repeat;
 }
-
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+.hero p { color: #28585b; gap: 5px; font-size: .87rem; font-weight: 600; }
+h1 {
+  font-size: 2rem;
+  letter-spacing: .03em;
+  margin-top: 6px;
+  line-height: 1.4;
 }
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
+h1:focus { outline: none; }
+.notice {
+  padding: 11px 36px;
+  gap: 9px;
+  color: #794309;
+  background: #fff4dd;
+  font-size: .9rem;
 }
+.notice svg { color: #a4600e; }
+.content { padding: 27px 36px 32px; }
+h2, legend { font-size: 1.12rem; line-height: 1.5; }
 
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
+/* 災害の選択には標準のラジオボタンを使用する。 */
+fieldset { border: 0; min-inline-size: 0; }
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 12px;
 }
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
+.choice {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 20px;
+  min-height: 82px;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1.13rem;
+  border: 1px solid #bbcbce;
+  border-radius: 13px;
+}
+.choice input { position: absolute; opacity: 0; height: 1px; width: 1px; }
+.choice:has(:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+.choice:hover { border-color: var(--green); }
+.choice:has(:checked) {
+  color: var(--green-dark);
+  background: #eaf8f1;
+  border-color: var(--green);
+  box-shadow: inset 0 0 0 1px var(--green);
+}
+.tick {
+  margin-left: auto;
+  flex: 0 0 22px;
+  height: 22px;
+  border: 1.5px solid #a2b5bc;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.choice:has(:checked) .tick { color: white; background: var(--green); border-color: var(--green); }
+.tick svg { stroke-width: 3; }
+
+/* 地点と確認状況 */
+.places, .status { margin-top: 25px; }
+.section-heading, .selection { justify-content: space-between; flex-wrap: wrap; gap: 6px; }
+.section-heading span { color: var(--muted); gap: 5px; font-size: .85rem; }
+.locations { margin-top: 11px; border: 1px solid var(--line); border-radius: 13px; padding: 0 20px; }
+.locations > div {
+  display: grid;
+  grid-template-columns: 142px minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 17px 0;
+}
+.locations > div + div { border-top: 1px solid var(--line); }
+dt { color: var(--muted); font-size: .92rem; font-weight: 500; }
+.locations dt { gap: 12px; }
+.locations svg { color: #247563; }
+dd { font-size: 1.04rem; font-weight: 650; overflow-wrap: anywhere; }
+.selection span { font-size: 1.1rem; font-weight: 700; gap: 10px; }
+.selection svg { width: 35px; height: 35px; }
+.status dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 10px;
+  padding: 13px 0;
+  background: #f2f6f7;
+  border-radius: 13px;
+  text-align: center;
+}
+.status dl div + div { border-left: 1px solid var(--line); }
+.status p, .source { font-size: .88rem; margin-top: 10px; color: var(--muted); }
+.action {
+  justify-content: center;
+  color: white;
+  background: var(--green);
+  font-weight: 700;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px 20px;
+  border-radius: 12px;
   width: 100%;
+  margin-top: 26px;
+  font-size: 1.08rem;
+}
+.action:hover { background: var(--green-dark); }
+dialog { width: min(90%, 440px); color: inherit; border: none; border-radius: 17px; padding: 26px; }
+dialog p { margin-top: 15px; }
+dialog::backdrop { background: #08223882; }
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
+@media (max-width: 800px) {
+  .hero { background-size: 64% auto; min-height: 135px; }
+}
+@media (max-width: 640px) {
+  .wrap { width: 100%; }
+  body { background: white; }
+  .topbar-inner { padding-inline: 18px; gap: 10px; min-height: 62px; }
+  .brand { font-size: 20px; }
+  .brand img { width: 28px; height: 34px; }
+  .help { font-size: .8rem; gap: 5px; }
+  .dev-label { font-size: .74rem; padding-inline: 6px; }
+  main.wrap { margin: 0; border: 0; border-radius: 0; box-shadow: none; }
+  .hero {
+    min-height: 148px;
+    border-radius: 0;
+    justify-content: flex-start;
+    padding: 17px 19px 63px;
+    background-size: min(84%, 382px) auto;
   }
-
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
+  .hero p { font-size: .8rem; }
+  h1 { margin-top: 4px; font-size: 1.55rem; }
+  .notice { padding: 10px 17px; font-size: .8rem; gap: 7px; }
+  .content { padding: 22px 18px calc(28px + env(safe-area-inset-bottom)); }
+  h2, legend { font-size: 1.02rem; }
+  .choices { gap: 10px; margin-top: 10px; }
+  .choice {
+    font-size: 1rem;
+    padding: 11px 5px 9px;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 4px;
   }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
+  .tick { position: absolute; top: 10px; right: 10px; width: 19px; height: 19px; }
+  .tick svg { width: 15px; }
+  .places, .status { margin-top: 21px; }
+  .section-heading span, dt { font-size: .81rem; }
+  .locations { padding-inline: 15px; margin-top: 10px; }
+  .locations > div { display: block; padding: 13px 0; }
+  .locations dt { gap: 8px; }
+  .locations svg { width: 19px; height: 19px; }
+  dd { font-size: 1rem; line-height: 1.55; margin-top: 4px; }
+  .action { margin-top: 21px; min-height: 54px; font-size: 1.02rem; }
+}
+@media (max-width: 360px) {
+  .topbar-inner { padding-inline: 12px; gap: 7px; }
+  .content { padding-inline: 14px; }
+  .help { font-size: .75rem; }
+  .notice { padding-inline: 12px; }
+}
+@media (forced-colors: active) {
+  .choice:has(:checked), .choice:has(:checked) .tick { border: 2px solid Highlight; }
 }
