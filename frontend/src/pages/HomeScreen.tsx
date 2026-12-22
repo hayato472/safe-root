@@ -3,7 +3,7 @@ import runner from '../assets/runner.svg'
 import places from '../data/places.json'
 import cartography from '../data/cartography.json'
 
-type Site = typeof places.sites[number]
+export type Site = typeof places.sites[number]
 const paths = Object.fromEntries(Object.entries(cartography).map(([name, value]) => [name, new Path2D(value)]))
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 const icons = {
@@ -91,8 +91,9 @@ function ReferenceMap({ onPick }: { onPick: (site: Site) => void }) {
   </div>
 }
 
-export function HomeScreen() {
-  const [site, setSite] = useState<Site | null>(null)
+export function HomeScreen({ site, setSite, onSearch }: {
+  site: Site | null, setSite: (site: Site | null) => void, onSearch: () => void
+}) {
   const info = useRef<HTMLDialogElement>(null)
   useEffect(() => { document.title = 'ホーム | Safe Root 開発版' }, [])
   return <div className="app-shell">
@@ -123,9 +124,9 @@ export function HomeScreen() {
       </section>}
       <section className="actions" aria-labelledby="actions-title">
         <h2 id="actions-title">避難先を探す</h2>
-        <p>地点検索と経路の確認は、次の画面で開発します。</p>
+        <p>登録済み施設の検索ができます。経路の確認は開発中です。</p>
         <button className="primary" disabled>現在地から避難先を探す <Icon name="arrow" /></button>
-        <button className="search" disabled><Icon name="search" /> キーワードで場所を検索 <Icon name="arrow" /></button>
+        <button className="search sr-enabled" onClick={onSearch}><Icon name="search" /> キーワードで施設を検索 <Icon name="arrow" /></button>
       </section>
     </main>
     <nav className="bottom" aria-label="メインメニュー">
