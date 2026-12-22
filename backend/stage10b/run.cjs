@@ -4,7 +4,7 @@ const assert = require("node:assert/strict");
 const { RouteEngine } = require("../routing/sagami3/engine.js");
 const { touches } = require("../stage8/policy.cjs");
 
-const { graph, origins, points, stationNodes } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+const { graph, origins, points, stationNodes, includeEdges } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
 const engine = new RouteEngine(graph);
 const rows = [];
 const outside = point => point.road === "outside" && point.reference === "outside";
@@ -59,9 +59,10 @@ for (const event of ["flood", "slide"]) {
         steps: path ? path.steps + chain.filter(i => graph.edges[i][7] & 4).length : null,
         structures: path ? path.structures + chain.filter(i => graph.edges[i][7] & 1).length : null,
         first_connection_closed: blocked.status,
+        ...(includeEdges && path ? { edges: chain.concat(path.edges) } : {}),
       });
     }
   }
 }
-assert.equal(new Set(rows.map(row => [row.origin_id, row.event, row.site_id].join("|"))).size, 72);
+assert.equal(new Set(rows.map(row => [row.origin_id, row.event, row.site_id].join("|"))).size, origins.length * 24);
 process.stdout.write(JSON.stringify(rows));

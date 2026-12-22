@@ -13,12 +13,14 @@ def draw(fc):
     return json.loads(sh.to_geojson(sh.set_precision(fc,1e-6)))
 
 
-def build(project,folder,base,out,roads,cfg):
+def build(project,folder,base,out,roads,cfg,*,route_review=None,destination=None):
     library=project/"frontend/node_modules/leaflet"
     if not (library/"dist/leaflet.js").exists():
         print("地図のみ省略。frontend で npm ci 後、map を実行できます")
         return False
     data=dict(core=cfg["core"], outer=cfg["outer"],batch=folder.name)
+    if route_review is not None:
+        data["route_review"]=route_review
     for name in ["emergency_sites","shelters"]:
         data[name]=read(out/(name+".geojson"))["features"]
     data["admin"]=read(folder/"boundary.geojson")
@@ -67,5 +69,5 @@ def build(project,folder,base,out,roads,cfg):
     payload=json.dumps(data,ensure_ascii=False,allow_nan=False,separators=(",",":")).replace("<",r"\u003c")
     html=html.replace("/*LEAFLET_CSS*/",css).replace("/*LEAFLET_JS*/","/*"+license_text+"*/\n"+js)
     html=html.replace("/*BUNDLE*/",payload)
-    (out/"review.html").write_text(html,encoding="utf-8")
+    (destination or out/"review.html").write_text(html,encoding="utf-8")
     return True

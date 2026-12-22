@@ -19,10 +19,22 @@ button:hover,button:focus{background:#e2f1eb}select,input[type=search]{width:100
 .station{font-weight:bold;color:#182b43;border:none;font-size:13px}
 #legend{padding:6px 0;font-size:12px}#legend div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 #zoom{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}#zoom button{font-size:13px}
+#route-review label{display:block;font-weight:650}
+#route-status{margin:10px 0;padding:8px 10px;border-left:3px solid #176353;background:#edf7f3}
+.route-line{display:inline-block;width:18px;vertical-align:middle;border-top:4px solid #136b62}
+.route-line.in-zone{border-color:#aa3052;border-top-style:dashed}
 @media(max-width:730px){main{grid-template-columns:1fr;grid-template-rows:48dvh 52dvh}#map{grid-row:1}aside{padding:14px 18px}}
 </style></head>
 <body><main><aside><header><b>SAFE ROOT</b><span id="batch"></span></header>
 <h1>3駅周辺のデータ点検</h1><div class="badge">開発用。開設・通行状況は未確認です。避難案内には使えません。</div>
+<section id="route-review" hidden>
+ <label>出発口<select id="route-origin"></select></label>
+ <label>災害種別<select id="route-event"><option value="flood">洪水</option><option value="slide">土砂災害</option></select></label>
+ <label>指定緊急避難場所<select id="route-site"></select></label>
+ <div id="route-status" role="status"></div>
+ <p><i class="route-line" aria-hidden="true"></i> 徒歩経路候補<br><i class="route-line in-zone" aria-hidden="true"></i> 洪水想定区域内を通る部分</p>
+ <small>北口・南口は現地未確認の接続候補です。経路線は施設側の道路接続点までです。</small><hr>
+</section>
 <div id="zoom"></div><div id="layers"></div><div id="legend"></div>
 <small>色のない道路も安全とは限りません。破線は出発範囲、外枠は調査範囲です。</small>
 <hr><b>施設を探す</b>
@@ -50,6 +62,7 @@ function label(layer,title,color,on){
  c.type='checkbox';c.checked=on;s.className='sw';s.style.background=color;
  c.onchange=()=>c.checked?layer.addTo(map):map.removeLayer(layer);
  l.append(c,s,title);$('layers').appendChild(l);if(on) layer.addTo(map);
+ return c;
 }
 const geo=(g,style)=>L.geoJSON(g,{style:()=>style,interactive:false});
 const water=geo(data.water,{color:'#65b2c3',weight:2,fillOpacity:.65}).addTo(map);
@@ -65,11 +78,12 @@ function hazards(key,cols,title,on,desc){
   const c=cols[rank-1];
   geo(geom,{stroke:false,fill:true,fillColor:c,fillOpacity:.5}).addTo(group);
  }
- label(group,title,cols[1],on);
+ const control=label(group,title,cols[1],on);
  let div=document.createElement('div');desc.forEach((v,i)=>{let s=document.createElement('span');s.className='sw';s.style.background=cols[i];div.append(s,v)});$('legend').appendChild(div);
+ return control;
 }
-hazards('flood',colors,'洪水の想定浸水深（m）',true,['0–0.5','0.5–3','3–5','5–10','10–20','20以上']);
-hazards('slide',['#e9aa18','#d04429','#b8966e','#945344'],'土砂災害区域',false,['警戒','特別警戒','指定前・警戒','指定前・特別']);
+const floodLayer=hazards('flood',colors,'洪水の想定浸水深（m）',true,['0–0.5','0.5–3','3–5','5–10','10–20','20以上']);
+const slideLayer=hazards('slide',['#e9aa18','#d04429','#b8966e','#945344'],'土砂災害区域',false,['警戒','特別警戒','指定前・警戒','指定前・特別']);
 label(geo(data.flagged,{color:'#bd2870',opacity:.95,weight:3}),'区域と重なる橋・トンネル等','#bd2870',false);
 let stationNames=new Set();
 for(const [name,xy] of data.stations){
@@ -117,4 +131,60 @@ function render(){
 }
 for(const id of ['role','risk','find','issues'])$(id).addEventListener('input',render);
 render();
+if(data.route_review){
+ const review=data.route_review;
+ document.title='Safe Root｜本厚木駅からの徒歩経路試算';
+ document.querySelector('h1').textContent='本厚木駅からの徒歩経路試算';
+ $('route-review').hidden=false;
+ const origin=$('route-origin'),event=$('route-event'),site=$('route-site');
+ const routes=L.layerGroup().addTo(map);
+ const option=({id,name})=>new Option(name,id);
+ origin.replaceChildren(...review.origins.map(option));
+ function facilities(){
+  const previous=site.value;
+  const available=review.trials.filter(row=>row.origin_id===origin.value&&row.event===event.value);
+  site.replaceChildren(...review.sites.filter(p=>available.some(row=>row.site_id===p.id)).map(option));
+  if(available.some(row=>row.site_id===previous)) site.value=previous;
+ }
+ const messages={
+  destination_zone_contact:'施設の代表点または道路接続点が想定区域に接触するため、この条件の候補はありません。',
+  no_single_exit:'想定区域から一度だけ出て、再進入せずに到達する候補はありません。',
+  no_route_under_trial_constraints:'収録区域への接触を除外した条件で経路候補はありません。',
+  origin_zone_contact:'出発側が想定区域に接触するため、この条件の候補はありません。'
+ };
+ function updateRoute(){
+  routes.clearLayers();
+  const start=review.origins.find(p=>p.id===origin.value),end=review.sites.find(p=>p.id===site.value);
+  const result=review.trials.find(row=>row.origin_id===origin.value&&row.event===event.value&&row.site_id===site.value);
+  if(!result||!start||!end){$('route-status').textContent='判定データがありません。';return;}
+  const locations=[latlng(start.point),latlng(end.point)];
+  if(result.line){
+   const line=result.line.map(latlng);
+   L.polyline(line,{color:'white',weight:8,interactive:false}).addTo(routes);
+   L.polyline(line,{color:'#136b62',weight:5,interactive:false}).addTo(routes);
+   locations.push(...line);
+   if(result.in_zone) L.polyline(result.in_zone.map(latlng),{color:'#aa3052',weight:5,dashArray:'7 6',interactive:false}).addTo(routes);
+   const metres=mm=>Math.round(mm/1000).toLocaleString('ja')+' m';
+   $('route-status').textContent=result.in_zone
+    ? '区域から一度退出する試算　約 '+metres(result.distance_mm)+'（想定区域内 約 '+metres(result.overlap_mm)+'）'
+    : '収録した土砂災害区域との接触を除外した試算　約 '+metres(result.distance_mm);
+  }else $('route-status').textContent=messages[result.status]||'この条件の候補はありません。';
+  for(const [point,color,title] of [[start,'#144e98','出発口'],[end,'#92306e','施設']]){
+   const popup=document.createElement('span');
+   popup.textContent=title+'　'+point.name;
+   L.circleMarker(latlng(point.point),{radius:7,color:'white',weight:2,fillColor:color,fillOpacity:1})
+    .bindPopup(popup).addTo(routes);
+  }
+  map.fitBounds(locations,{padding:[30,30],maxZoom:17,animate:false});
+ }
+ function changeEvent(){
+  floodLayer.checked=event.value==='flood';floodLayer.onchange();
+  slideLayer.checked=event.value==='slide';slideLayer.onchange();
+  facilities();updateRoute();
+ }
+ event.onchange=changeEvent;
+ origin.onchange=()=>{facilities();updateRoute()};
+ site.onchange=updateRoute;
+ changeEvent();
+}
 </script></body></html>
