@@ -2,7 +2,7 @@ import {useRef,useState,useEffect} from 'react'
 import {I} from './Icons'
 import {draft} from './logic.mjs'
 
-export function Sketch({stops,detour,compare=false}:{stops:string[],detour:boolean,compare?:boolean}) {
+export function Sketch({stops,detour,compare=false,current,closure=compare}:{stops:string[],detour:boolean,compare?:boolean,current?:number[],closure?:boolean}) {
   const points=(alt:boolean)=>draft(stops,alt).path.map(([x,y])=>x*32+','+y*30).join(' ')
   const route=(alt:boolean)=><polyline points={points(alt)} fill="none" stroke={alt?'#5c57b1':'#007768'} strokeWidth={6} strokeLinejoin="round" strokeLinecap="round"/>
   return <svg className="sketch" viewBox="0 0 320 210" role="img" aria-label="実際の地域と無関係な架空の経路図">
@@ -12,12 +12,16 @@ export function Sketch({stops,detour,compare=false}:{stops:string[],detour:boole
     <rect width="320" height="210" fill="url(#block)"/>
     <text x="12" y="21" fontSize="12" fontWeight="bold" fill="#45576e">架空の地図</text>
     {compare&&route(false)}{route(compare||detour)}
-    {compare&&<g stroke="#bf3e37" strokeWidth="5"><path d="M233 83l14 14m0-14-14 14"/></g>}
+    {closure&&<g stroke="#bf3e37" strokeWidth="5"><path d="M233 83l14 14m0-14-14 14"/></g>}
     <circle cx="32" cy="180" r="8" fill="#246bcc" stroke="white" strokeWidth="3"/>
     {draft(stops,detour).flags.map(([x,y],i)=><g key={i} transform={'translate('+x*32+' '+y*30+')'}>
       <circle r="12" stroke="#fff" strokeWidth="2" fill="#ffcd47"/><text y="4" textAnchor="middle" fontWeight="bold" fontSize="12">{stops[i]}</text>
     </g>)}
     <path d="M288 30V6h20l-6 7 6 7h-20" fill="#d34a43" stroke="#d34a43" strokeWidth="2"/>
+    {current && <g transform={'translate('+current[0]*32+' '+current[1]*30+')'} fill="none">
+      <circle r="14" stroke="white" strokeWidth="5" />
+      <circle r="14" stroke="#164c99" strokeWidth="3" />
+    </g>}
   </svg>
 }
 

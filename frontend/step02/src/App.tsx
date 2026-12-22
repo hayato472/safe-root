@@ -3,6 +3,7 @@ import HomePage from './pages/HomePage'
 import SearchPage from './pages/SearchPage'
 import ReviewPage from './pages/ReviewPage'
 import RouteEditor from './pages/RouteEditor'
+import NavigationPage from './pages/NavigationPage'
 import { Icon } from './Icons'
 import { initial, titles, origins, sites, restore, findPlace, type View } from './model'
 import runner from './assets/runner.svg'
@@ -73,7 +74,7 @@ function App() {
 
       <main className="wrap">
         <div className="hero">
-          <p><Icon name="pin" size={17} />{view.page === 'edit' ? '架空の地図で操作を体験' : '海老名駅・厚木駅・本厚木駅周辺'}</p>
+          <p><Icon name="pin" size={17} />{view.page === 'edit' || view.page === 'navigation' ? '架空の地図で操作を体験' : '海老名駅・厚木駅・本厚木駅周辺'}</p>
           <h1 ref={heading} tabIndex={-1}>{title}</h1>
         </div>
         <p className="notice">
@@ -98,7 +99,9 @@ function App() {
               onEdit={() => change({ ...view, page: 'edit' })}
               onSearch={() => history.back()} onHome={() => history.go(-2)} />
           )}
-          {view.page === 'edit' && <RouteEditor stops={stops} onChange={setStops} onBack={() => history.back()} />}
+          {view.page === 'edit' && <RouteEditor stops={stops} onChange={setStops}
+            onBack={() => history.back()} onNavigate={() => change({ ...view, page: 'navigation' })} />}
+          {view.page === 'navigation' && <NavigationPage stops={stops} onBack={() => history.back()} />}
         </div>
       </main>
 

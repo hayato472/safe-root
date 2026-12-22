@@ -3,6 +3,8 @@ import {
   origins, sites, findPlace, originLabel, searchSites, restore, initial,
 } from './src/model.ts'
 import catalog from '../safe-preview/places.json' with { type: 'json' }
+import { buildWalk, lastSharedStep } from './src/navigation.ts'
+import { draft } from '../safe-preview/logic.mjs'
 
 let count = 0
 function check(ok, label) {
@@ -49,4 +51,26 @@ check(restore({ ...review, siteId: 'other' }) === initial, '範囲外の施設')
 check(restore({ ...review, event: 'other' }) === initial, '未知の災害')
 check(!('result' in restore({ ...review, result: 'old' })), '判定結果を復元しない')
 check(restore(null) === initial && restore({}) === initial, '履歴の初期化')
-console.log('STEP 02 OK  ' + count + ' tests')
+function checkWalk(stops) {
+  const { path, flags, size } = draft(stops, false)
+  const { cells, arrivals } = buildWalk(stops)
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1]
+  check(cells.length === size + 1 && same(cells[0], path[0]) && same(cells.at(-1), path.at(-1)),
+    'ナビの両端と総マス数 ' + stops)
+  check(cells.slice(1).every(([x, y], i) => Math.abs(x - cells[i][0]) + Math.abs(y - cells[i][1]) === 1),
+    '1操作で1マス移動 ' + stops)
+  check(arrivals.length === stops.length && arrivals.every((at, i) =>
+    same(cells[at], flags[i]) && at > (arrivals[i - 1] ?? 0)), '経由地の順番 ' + stops)
+  const detour = buildWalk(stops, true)
+  const fork = lastSharedStep(cells, detour.cells)
+  check(same(cells[fork], [7, 3]) && cells.slice(0, fork + 1).every((cell, i) => same(cell, detour.cells[i])),
+    '分岐手前まで現在位置を維持 ' + stops)
+  check(detour.arrivals.join() === arrivals.join() && same(detour.cells.at(-1), cells.at(-1)),
+    '迂回しても経由地の順番と目的地を維持 ' + stops)
+  check(detour.cells.length === cells.length + 2 &&
+    detour.cells.slice(fork + 1, fork + 3).every(([, y]) => y === 4),
+    '通行止め区間を回避 ' + stops)
+  for (const id of ['A', 'B', 'C']) if (!stops.includes(id)) checkWalk([...stops, id])
+}
+checkWalk([])
+console.log('フロントエンド OK  ' + count + ' tests')

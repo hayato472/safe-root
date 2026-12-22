@@ -17,7 +17,7 @@ export const sites: Place[] = [
 ]
 export const disasters = { flood: '洪水', slide: '土砂災害' } as const
 export type Disaster = keyof typeof disasters
-export const titles = { home: '出発条件を選ぶ', search: '施設を探す', review: '選択内容の確認', edit: 'ルートと経由地の編集' }
+export const titles = { home: '出発条件を選ぶ', search: '施設を探す', review: '選択内容の確認', edit: 'ルートと経由地の編集', navigation: '避難ナビのシミュレーション' }
 export type Screen = keyof typeof titles
 export type View = { page: Screen, event: Disaster, originId: string, siteId: string | null }
 export const initial: View = {
@@ -53,7 +53,7 @@ export function restore(raw: unknown): View {
   if (event !== 'flood' && event !== 'slide') return initial
   if (typeof originId !== 'string' || !findPlace(origins, originId)) return initial
   if (page === 'home' || page === 'search') return { page, event, originId, siteId: null }
-  if ((page === 'review' || page === 'edit') && typeof siteId === 'string' && findPlace(sites, siteId))
+  if ((page === 'review' || page === 'edit' || page === 'navigation') && typeof siteId === 'string' && findPlace(sites, siteId))
     return { page, event, originId, siteId }
   return initial
 }

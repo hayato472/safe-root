@@ -9,9 +9,10 @@ type Props = {
   stops: string[]
   onChange: (stops: string[]) => void
   onBack: () => void
+  onNavigate: () => void
 }
 
-export default function RouteEditor({ stops, onChange, onBack }: Props) {
+export default function RouteEditor({ stops, onChange, onBack, onNavigate }: Props) {
   function toggle(id: string) {
     onChange(stops.includes(id) ? stops.filter(stop => stop !== id) : [...stops, id])
   }
@@ -49,6 +50,7 @@ export default function RouteEditor({ stops, onChange, onBack }: Props) {
           <button aria-label={id + 'を削除'} onClick={() => toggle(id)}>削除</button>
         </li>)}
       </ol>}
+    <button className="action" onClick={onNavigate}>このルートでナビを試す</button>
     <button className="link" onClick={onBack}><Icon name="back" />選択内容の確認に戻る</button>
   </section>
 }

@@ -15,6 +15,12 @@
 .waypoints button { padding: 8px; min-height: 44px; color: var(--green-dark); font-weight: 650; }
 .waypoints button:disabled { color: #758286; opacity: .65; cursor: default; }
 .route-editor > .link { margin-top: 12px; }
+.nav-progress { border-left: 4px solid var(--green); background: #edf7f4; border-radius: 6px; padding: 12px 16px; }
+.nav-progress p { margin-top: 4px; }
+.nav-compare p { margin-top: 6px; }
+.nav-compare dl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.nav-compare dl div { padding: 10px 12px; border-radius: 8px; background: #edf7f4; }
+.nav-compare dl div + div { background: #f1edf9; }
 .location-map { margin-top: 24px; }
 .selection-map {
   margin: 10px 0 0;
