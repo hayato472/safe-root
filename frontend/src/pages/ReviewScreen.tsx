@@ -1,16 +1,19 @@
 import { useEffect, useRef } from 'react'
 import type { Site } from './HomeScreen'
+import type { Origin } from './OriginScreen'
 
 export type Disaster = 'flood' | 'slide'
 type Props = {
   site: Site
+  origin: Origin | null
+  onOrigin: () => void
   disaster: Disaster
   onDisaster: (value: Disaster) => void
   onSearch: () => void
   onHome: () => void
 }
 
-export function ReviewScreen({ site, disaster, onDisaster, onSearch, onHome }: Props) {
+export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onSearch, onHome }: Props) {
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     document.title = '施設の確認 | Safe Root 開発版'
@@ -46,6 +49,14 @@ export function ReviewScreen({ site, disaster, onDisaster, onSearch, onHome }: P
         </div>
       </fieldset>
 
+      <section className="review-site" aria-labelledby="review-origin-title">
+        <p className="review-kicker">検査用の出発地点</p>
+        <h2 id="review-origin-title">{origin?.name ?? '未選択'}</h2>
+        <p className="review-id">{origin?.id ?? '現在地は取得していません'}</p>
+        <button className="origin-change origin-review-change" onClick={onOrigin}>
+          {origin ? '出発地点を変更' : '出発地点を選択'}
+        </button>
+      </section>
       <section className="review-site" aria-labelledby="review-site-title">
         <p className="review-kicker">選択した施設</p>
         <h2 id="review-site-title">{site.name}</h2>

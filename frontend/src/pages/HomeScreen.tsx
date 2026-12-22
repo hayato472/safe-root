@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import runner from '../assets/runner.svg'
 import places from '../data/places.json'
 import cartography from '../data/cartography.json'
+import type { Origin } from './OriginScreen'
 
 export type Site = typeof places.sites[number]
 const paths = Object.fromEntries(Object.entries(cartography).map(([name, value]) => [name, new Path2D(value)]))
@@ -91,8 +92,9 @@ function ReferenceMap({ onPick }: { onPick: (site: Site) => void }) {
   </div>
 }
 
-export function HomeScreen({ site, setSite, onSearch, onReview }: {
-  site: Site | null, setSite: (site: Site | null) => void, onSearch: () => void, onReview: () => void
+export function HomeScreen({ site, setSite, onSearch, onReview, origin, onOrigin }: {
+  site: Site | null, setSite: (site: Site | null) => void, onSearch: () => void, onReview: () => void,
+  origin: Origin | null, onOrigin: () => void
 }) {
   const info = useRef<HTMLDialogElement>(null)
   useEffect(() => { document.title = 'ホーム | Safe Root 開発版' }, [])
@@ -105,7 +107,9 @@ export function HomeScreen({ site, setSite, onSearch, onReview }: {
     <p className="dev-warning"><Icon name="warning" /><strong>開発中のため、実際の避難案内には使えません。</strong></p>
     <main>
       <div className="intro"><div><p>海老名駅・厚木駅・本厚木駅周辺</p><h1>ホーム</h1></div><span>画面 01 / 10</span></div>
-      <div className="location"><Icon name="pin" /><div><small>出発地点</small><strong>現在地は未取得です</strong></div></div>
+      <div className="location"><Icon name="pin" /><div><small>検査用の出発地点</small>
+        <strong>{origin?.name ?? '未選択'}</strong><small>{origin?.id ?? '現在地は未取得です'}</small></div>
+        <button className="origin-change" onClick={onOrigin}>{origin ? '変更' : '選択'}</button></div>
       <div className="chips" aria-label="地図に表示する情報">
         <span className="chip shelters"><Icon name="building" size={16} />避難施設</span>
         <span className="chip unavailable">AED 未対応</span>

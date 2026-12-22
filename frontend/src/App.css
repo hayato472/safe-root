@@ -135,3 +135,9 @@ dialog p { font-size:.9rem; line-height:1.7; }
 .review-search:hover { background:#eaf7ef; }
 .review-source { color:#647b7c; font-size:.73rem; margin:16px 0 0; }
 @media (max-width:360px) { .review-main { padding-inline:12px; } .review-status dt { font-size:.69rem; } }
+.location>div { min-width:0; overflow-wrap:anywhere; }
+.origin-change { margin-left:auto; flex:none; border:1px solid #a5d3bc; color:#006b42; background:white; border-radius:8px; min-height:44px; padding:7px 12px; font-weight:700; }
+.origin-change:hover { background:#e7f6ed; }
+.origin-review-change { margin-top:8px; }
+.origin-results { margin-top:20px; }
+.origin-active { color:#006b42; font-size:.75rem; font-weight:700; white-space:nowrap; }

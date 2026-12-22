@@ -4,19 +4,22 @@ import type { Site } from './pages/HomeScreen'
 import { SearchScreen } from './pages/SearchScreen'
 import { ReviewScreen } from './pages/ReviewScreen'
 import type { Disaster } from './pages/ReviewScreen'
+import { OriginScreen } from './pages/OriginScreen'
+import type { Origin } from './pages/OriginScreen'
 import './App.css'
 
 export default function App() {
-  const [page, setPage] = useState<'home' | 'search' | 'review'>('home')
+  const [page, setPage] = useState<'home' | 'search' | 'review' | 'origin'>('home')
   const [site, setSite] = useState<Site | null>(null)
   const [disaster, setDisaster] = useState<Disaster>('flood')
+  const [origin, setOrigin] = useState<Origin | null>(null)
 
   useEffect(() => {
     // この画面を開き直した時はホームから開始する。
     history.replaceState({ ...history.state, safeRootPage: 'home' }, '', location.pathname + location.search)
     const change = (event: PopStateEvent) => {
       const value = event.state?.safeRootPage
-      setPage(value === 'search' || value === 'review' ? value : 'home')
+      setPage(value === 'search' || value === 'review' || value === 'origin' ? value : 'home')
     }
     window.addEventListener('popstate', change)
     return () => window.removeEventListener('popstate', change)
@@ -25,6 +28,10 @@ export default function App() {
   function openSearch() {
     history.pushState({ ...history.state, safeRootPage: 'search' }, '', '#search')
     setPage('search')
+  }
+  function openOrigin() {
+    history.pushState({ ...history.state, safeRootPage: 'origin' }, '', '#origin')
+    setPage('origin')
   }
   function home() {
     if (history.state?.safeRootPage === 'search') history.back()
@@ -44,7 +51,10 @@ export default function App() {
     setPage('review')
   }
   if (page === 'search') return <SearchScreen onBack={home} onSelect={select} />
+  if (page === 'origin') return <OriginScreen selected={origin} onBack={() => history.back()}
+    onSelect={item => { setOrigin(item); history.back() }} />
   if (page === 'review' && site) return <ReviewScreen site={site} disaster={disaster}
-    onDisaster={setDisaster} onSearch={openSearch} onHome={home} />
-  return <HomeScreen site={site} setSite={setSite} onSearch={openSearch} onReview={review} />
+    origin={origin} onOrigin={openOrigin} onDisaster={setDisaster} onSearch={openSearch} onHome={home} />
+  return <HomeScreen site={site} setSite={setSite} onSearch={openSearch} onReview={review}
+    origin={origin} onOrigin={openOrigin} />
 }
