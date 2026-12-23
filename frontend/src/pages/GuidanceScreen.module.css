@@ -1,0 +1,4 @@
+.direction { display: flex; align-items: center; gap: 13px; border-radius: 12px; background: #085c40; color: white; padding: 15px 16px; }
+.direction h1 { font-size: 1.24rem; }
+.direction p { color: #e0f6ea; font-size: .87rem; }
+.controls { display: grid; gap: 8px; }

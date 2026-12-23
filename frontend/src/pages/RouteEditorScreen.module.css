@@ -1,0 +1,15 @@
+.editor { display: grid; gap: 7px; border: 1px solid var(--line); border-radius: 12px; background: white; padding: 9px; }
+.anchor,.destination { display: flex; gap: 9px; align-items: center; min-height: 42px; padding: 6px 9px; font-size: .88rem; font-weight: 700; background: #f2f6f8; border-radius: 7px; }
+.anchor svg { color: #1466a5; }
+.destination { background: #fff1f0; }
+.destination svg { color: #b82933; }
+.stops { margin: 0; padding: 0; list-style: none; }
+.stops li { border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 1px; min-height: 46px; }
+.stops strong { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: .85rem; }
+.flag { margin-inline: 6px; flex: none; border-radius: 50%; display: grid; place-items: center; width: 23px; height: 23px; background: #ffdc6c; color: #523a00; font-size: .74rem; font-weight: 700; }
+.stops button { display: grid; place-items: center; min-width: 42px; min-height: 44px; font-weight: 700; color: var(--green-dark); }
+.stops button:disabled { color: #788582; cursor: default; }
+.options { display: flex; flex-wrap: wrap; gap: 7px; }
+.options button { padding: 6px 10px; min-height: 44px; background: #fff5d9; border-radius: 7px; font-size: .85rem; font-weight: 700; }
+.risk { height: 6px; border-radius: 5px; margin: 7px 0; background: #0c9964; overflow: hidden; display: flex; justify-content: flex-end; }
+.risk span { display: block; height: 100%; background: #e68321; }

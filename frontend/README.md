@@ -9,7 +9,27 @@
 | ホーム | [HomeScreen.tsx](src/pages/HomeScreen.tsx) | [HomeScreen.module.css](src/pages/HomeScreen.module.css) |
 | 施設を探す | [SearchScreen.tsx](src/pages/SearchScreen.tsx) | [SearchScreen.module.css](src/pages/SearchScreen.module.css) |
 | 出発地点を選択 | [OriginScreen.tsx](src/pages/OriginScreen.tsx) | [OriginScreen.module.css](src/pages/OriginScreen.module.css) |
+| 未ダウンロードエリア | [UnavailableScreen.tsx](src/pages/UnavailableScreen.tsx) | [UnavailableScreen.module.css](src/pages/UnavailableScreen.module.css) |
 | 避難施設の確認 | [ReviewScreen.tsx](src/pages/ReviewScreen.tsx) | [ReviewScreen.module.css](src/pages/ReviewScreen.module.css) |
+| ルート・経由地の編集 | [RouteEditorScreen.tsx](src/pages/RouteEditorScreen.tsx) | [RouteEditorScreen.module.css](src/pages/RouteEditorScreen.module.css) |
+| 避難ナビ中（デモ） | [GuidanceScreen.tsx](src/pages/GuidanceScreen.tsx) | [GuidanceScreen.module.css](src/pages/GuidanceScreen.module.css) |
+| 迂回ルート比較 | [DetourScreen.tsx](src/pages/DetourScreen.tsx) | [DetourScreen.module.css](src/pages/DetourScreen.module.css) |
+| 到着・安否連絡 | [ArrivalScreen.tsx](src/pages/ArrivalScreen.tsx) | [ArrivalScreen.module.css](src/pages/ArrivalScreen.module.css) |
+| データ管理（予約前・予約済み） | [DataManagementScreen.tsx](src/pages/DataManagementScreen.tsx) | [DataManagementScreen.module.css](src/pages/DataManagementScreen.module.css) |
+
+## 画面を確認する
+
+リポジトリ直下で次のコマンドを実行し、表示されたローカル URL を開きます。
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run dev
+```
+
+- ホームで出発地点を選ぶか、施設検索で施設を選ぶと、避難施設の確認画面を開けます。施設確認の「経路を編集してデモナビへ」から、経由地の編集、ナビ、迂回比較、到着を試せます。地図と経路は架空です。
+- 施設検索で「横浜市」を入力して確定すると、未ダウンロード案内を開けます。データ管理でデモ予約・取消ができ、予約状態はブラウザに保存されます。実際のエリア配信と自動取得は未実装です。
+- 到着画面のボタンは、対応端末の電話・メッセージアプリを開きます。SMS はメッセージアプリで内容を確認して送信します。送信予約は未実装です。
+- 施設判定と A33 区域の表示には、従来どおり開発サーバーとローカル検査データが必要です。
 
 ## src の役割
 
@@ -22,7 +42,7 @@
 | [contact](src/contact) | 地点一覧、判定、A33 区域の通信。送信内容や URL を追う入口 |
 | [hooks](src/hooks) | 通信中、失敗、再試行、中断など React の画面に関係する処理 |
 | [services](src/services) | 検索、画面遷移の規則、判定応答の検証、表示文言、区域の表示範囲 |
-| [repositories](src/repositories) | 最近選んだ施設を端末に読み書きする処理。保存できないときはメモリを使う |
+| [repositories](src/repositories) | 最近選んだ施設、デモのダウンロード予約、安否連絡用の電話番号をブラウザに読み書きする処理 |
 | [data](src/data) | 表示用の地点名簿と背景地図。経路探索の道路網とは座標や用途が異なる |
 | [styles](src/styles) | 検索2画面で使う共通スタイル。全画面共通のスタイルは [App.css](src/App.css) と [index.css](src/index.css) |
 

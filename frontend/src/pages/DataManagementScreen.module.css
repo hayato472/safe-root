@@ -1,0 +1,6 @@
+.heading,.area { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.area { padding: 8px 0; margin-bottom: 6px; }
+.area p { color: var(--muted); font-size: .8rem; }
+.online,.offline { display: inline-flex; align-items: center; gap: 4px; flex-shrink: 0; border-radius: 6px; padding: 3px 7px; font-size: .72rem; font-weight: 700; }
+.online { color: #006245; background: #e5f7ed; }
+.offline { color: #91430c; background: #fff0d9; }

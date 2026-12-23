@@ -1,0 +1,8 @@
+.arrived { background: #068555; color: white; display: flex; align-items: center; gap: 12px; padding: 15px 14px; border-radius: 12px; }
+.arrived h1 { font-size: 1.16rem; }
+.arrived p { font-size: .83rem; }
+.phone p, .sms { font-size: .82rem; margin-top: 6px; }
+.phone p a { color: #175c9e; margin-left: 4px; }
+.number { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 2px 6px; font-size: .83rem; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; }
+.number button { min-height: 44px; color: var(--green-dark); font-weight: 700; }
+.sms { padding: 10px; background: #eff6ff; border-radius: 8px; display: grid; gap: 8px; }

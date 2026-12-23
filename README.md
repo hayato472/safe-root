@@ -6,7 +6,7 @@
 
 | やりたいこと | 最初に開くファイル | そこから読む場所 |
 | --- | --- | --- |
-| 画面を直す | [App.tsx](frontend/src/App.tsx) | [4画面の TSX と CSS](frontend/src/pages) |
+| 画面を直す | [App.tsx](frontend/src/App.tsx) | [画面の TSX と CSS](frontend/src/pages) |
 | 施設に項目を追加する | [Site.ts](frontend/src/models/Site.ts) | [名簿の取り込み](frontend/src/data/places.ts) と表示する画面 |
 | 施設名や住所の検索方法を変える | [placeSearch.mjs](frontend/src/services/placeSearch.mjs) | [検索のテスト](frontend/tests/application.test.mjs) |
 | 地図のピンやズームを変える | [ReferenceMap.tsx](frontend/src/components/ReferenceMap.tsx) | [地図の CSS](frontend/src/components/ReferenceMap.css) |
@@ -28,6 +28,15 @@ flowchart TD
   Review --> Origin
   Origin -->|元の画面へ| Home
   Origin -->|元の画面へ| Review
+  Search --> Unavailable[未ダウンロード案内]
+  Unavailable --> Data[データ管理]
+  Home --> Data
+  Data <-->|予約・取消| Reserved[予約済み]
+  Review --> Editor[デモ経由地編集]
+  Editor --> Guidance[デモナビ]
+  Guidance <-->|比較・適用| Detour[迂回ルート比較]
+  Guidance --> Arrival[デモ到着]
+  Arrival --> Home
   Review -->|条件を照会| API[開発用 API]
   API --> Check[保存版の照合]
   Check -->|一致| Status[検査結果のみ返す]

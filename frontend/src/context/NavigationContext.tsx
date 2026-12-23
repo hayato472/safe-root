@@ -4,13 +4,15 @@ import { places } from '../data/places'
 import type { Action, View } from '../models/Navigation'
 import type { Origin } from '../models/Origin'
 import type { Site } from '../models/Site'
-import { changeView, initialView, readView } from '../services/navigation.mjs'
+import { changeView, readView } from '../services/navigation.mjs'
 
 interface Navigation {
   view: View
   site: Site | null
   origin: Origin | null
   historyEpoch: number
+  searchQuery: string
+  setSearchQuery: (query: string) => void
   navigate: (action: Action, mode: 'push' | 'replace') => void
 }
 
@@ -27,14 +29,16 @@ const originIds = new Set(places.origins.map(item => item.id))
 const hashFor = (page: View['page']) => page === 'home' ? '' : `#${page}`
 
 export function NavigationProvider({ children }: { children: ReactNode }) {
-  const [view, setView] = useState<View>(() => ({ ...initialView }))
+  const [view, setView] = useState<View>(() => readView(history.state?.safeRoot, siteIds, originIds))
+  const [searchQuery, setSearchQuery] = useState('')
   // 履歴を移動したら、同じ条件の画面でも以前の照会結果を復元しない。
   const [historyEpoch, setHistoryEpoch] = useState(0)
   const site = places.sites.find(item => item.id === view.siteId) ?? null
   const origin = places.origins.find(item => item.id === view.originId) ?? null
 
   useEffect(() => {
-    history.replaceState({ ...history.state, safeRoot: { ...initialView } }, '', location.pathname + location.search)
+    const initial = readView(history.state?.safeRoot, siteIds, originIds)
+    history.replaceState({ ...history.state, safeRoot: initial }, '', location.pathname + location.search + hashFor(initial.page))
     const onPop = (event: PopStateEvent) => {
       setView(readView(event.state?.safeRoot, siteIds, originIds))
       setHistoryEpoch(value => value + 1)
@@ -52,7 +56,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     setView(next)
   }
 
-  return <NavigationContext.Provider value={{ view, site, origin, historyEpoch, navigate }}>
+  return <NavigationContext.Provider value={{ view, site, origin, historyEpoch, searchQuery, setSearchQuery, navigate }}>
     {children}
   </NavigationContext.Provider>
 }

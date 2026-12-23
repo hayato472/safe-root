@@ -1,3 +1,5 @@
 .srRecent { margin-top:22px; }
 .srNotice { color:#315f52; font-size:.82rem; min-height:1.2em; margin:8px 0; }
-.srListNote { margin:5px 0 10px; }
+.unavailable { display:flex; align-items:flex-start; gap:9px; border:1px solid #efd6aa; background:#fff4df; color:#7a4108; border-radius:9px; padding:10px; }
+.unavailable > svg { margin-top:4px; }
+.unavailable button { display:flex; align-items:center; gap:5px; min-height:44px; font-size:.85rem; text-decoration:underline; }

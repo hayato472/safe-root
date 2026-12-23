@@ -1,0 +1,9 @@
+.backdrop { display: grid; align-items: center; min-height: clamp(425px, 64vh, 650px); padding: 22px 16px;
+  background: repeating-linear-gradient(33deg, transparent 0 31px,#fcfdf9 32px 37px, transparent 38px 58px),
+  repeating-linear-gradient(-42deg, #eef4e9 0 28px,#fff 29px 33px,#e5eee4 34px 65px); }
+.card { display: grid; gap: 11px; background: white; border: 1px solid #e3e9e2; border-radius: 18px; padding: 19px 16px; box-shadow: 0 10px 26px #224b3420; text-align: center; }
+.card h1 { font-size: 1.23rem; line-height: 1.45; }
+.card p { color: var(--muted); font-size: .85rem; }
+.icon { margin: 0 auto; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: #fff0d6; color: #a3480a; }
+.coverage { background: #eff5f4; border-radius: 8px; padding: 8px 12px; font-size: .84rem; text-align: left; }
+.coverage strong,.coverage span { display: block; }

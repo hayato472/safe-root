@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { places } from '../data/places'
 import cartography from '../data/cartography.json'
 import type { Site } from '../models/Site'
+import type { Origin } from '../models/Origin'
 import type { A33Overlay } from '../models/A33Overlay'
 import { countA33Candidates, viewLeavesA33Bounds } from '../services/mapBounds'
 import { Icon } from './Icon'
@@ -12,8 +13,8 @@ const paths = typeof Path2D === 'undefined' ? null :
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
 // ホームは全施設、確認画面は指定された1施設だけを表示する。
-export function ReferenceMap({ onPick, selected, hazard }: {
-  onPick?: (site: Site) => void, selected?: Site, hazard?: A33Overlay | null
+export function ReferenceMap({ onPick, selected, hazard, origin, showSites = true }: {
+  onPick?: (site: Site) => void, selected?: Site, hazard?: A33Overlay | null, origin?: Origin, showSites?: boolean
 }) {
   const outer = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -130,15 +131,17 @@ export function ReferenceMap({ onPick, selected, hazard }: {
       return p.left > 25 && p.left < w - 55 && p.top > 15 && p.top < h - 30
         ? <span className="station" key={station.name} style={p}>{station.name}</span> : null
     })}
-    {(selected ? [selected] : places.sites).map(site => {
+    {showSites && (selected ? [selected] : places.sites).map(site => {
       const p = screen(site.xy)
       return p.left > 14 && p.left < w - 14 && p.top > 18 && p.top < h - 24
         ? selected
           ? <span className="map-pin map-pin-selected" role="img" key={site.id} style={p}
-              aria-label={'選択した施設 ' + site.name}><Icon name="building" size={18} /></span>
+              aria-label={'選択した施設 ' + site.name}><Icon name="flag" size={18} /></span>
           : <button className="map-pin" key={site.id} style={p}
               aria-label={site.name + 'の情報'} onClick={() => onPick?.(site)}><Icon name="building" size={16} /></button> : null
     })}
+    {origin && <span className="map-origin" role="img" style={screen(origin.xy)}
+      aria-label={'出発地点 ' + origin.name}><Icon name="up" size={15} /></span>}
     <div className="map-controls">
       <button aria-label="地図を拡大" onClick={() => zoom(1.3)}>＋</button>
       <button aria-label="地図を縮小" onClick={() => zoom(1 / 1.3)}>−</button>

@@ -1,4 +1,4 @@
-"""ビルド済みの4画面を Chrome で確認。通信は Flask のテストクライアント内で完結する。"""
+"""ビルド済みの画面遷移を Chrome で確認。通信は Flask のテストクライアント内で完結する。"""
 import json
 from pathlib import Path
 import sys
@@ -35,14 +35,17 @@ def visit(page, client, site, origin):
 
     def screen(heading):
         expect(page.get_by_role("heading", name=heading, exact=True, level=1)).to_be_visible()
-        expect(page.get_by_text("開発中のため、実際の避難案内には使えません。")).to_be_visible()
+        expect(page.get_by_text("開発版です。実際の避難案内には使えません。", exact=True)).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth"), heading
 
+    def button(label):
+        return page.get_by_role("button", name=label, exact=True)
+
     page.goto(BASE + "/")
-    screen("ホーム")
+    screen("出発地点")
     expect(page.locator("canvas")).to_be_visible()
     expect(page.locator("header")).to_have_css("display", "flex")
-    page.get_by_role("button", name="キーワードで施設を検索").click()
+    button("キーワードで施設を検索").click()
 
     screen("施設を探す")
     expect(page.locator('[role="status"]')).to_have_css("color", "rgb(49, 95, 82)")
@@ -51,8 +54,8 @@ def visit(page, client, site, origin):
 
     screen("避難施設の確認")
     expect(page.locator("fieldset")).to_have_css("padding-top", "0px")
-    expect(page.get_by_role("button", name="ナビ開始（未対応）")).to_be_disabled()
-    page.get_by_role("button", name="出発地点を選択").click()
+    expect(button("この条件で判定を照会")).to_be_disabled()
+    button("出発地点を選択").click()
 
     screen("出発地点を選択")
     expect(page.locator('[aria-labelledby="origin-results-title"]')).to_have_css("margin-top", "20px")
@@ -60,14 +63,52 @@ def visit(page, client, site, origin):
     page.locator(".sr-result").click()
 
     screen("避難施設の確認")
-    page.get_by_role("button", name="この条件で判定を照会").click()
+    button("この条件で判定を照会").click()
     result = page.get_by_text("出発側が収録区域と重なります", exact=True)
     expect(result).to_be_visible()
     page.get_by_role("radio", name="土砂災害", exact=True).check()
     expect(result).to_have_count(0)
-    expect(page.get_by_role("button", name="ナビ開始（未対応）")).to_be_disabled()
-    page.get_by_role("button", name="ホームへ戻る").click()
-    screen("ホーム")
+    button("経路を編集してデモナビへ").click()
+    screen("ルート・経由地の編集")
+    button("＋ 経由地を追加").click()
+    button("ひだまり公園").click()
+    button("この順番・ルートでデモナビを開始").click()
+    screen("ひだまり公園へ")
+    button("この先通行止め（迂回する）").click()
+    screen("迂回ルート比較")
+    button("現在のルートのまま続ける").click()
+    screen("ひだまり公園へ")
+    button("この先通行止め（迂回する）").click()
+    button("この迂回ルートにする").click()
+    screen("ひだまり公園へ")
+    expect(button("この先通行止め（迂回する）")).to_have_count(0)
+    button("次の経由地へ進む").click()
+    screen("デモ避難所へ")
+    button("到着画面へ進む").click()
+    screen("デモ避難所に到着しました")
+    expect(page.get_by_role("link", name="災害用伝言ダイヤル 171 に発信")).to_have_attribute("href", "tel:171")
+    button("ナビを終了してホームへ戻る").click()
+    screen("出発地点")
+
+    button("キーワードで施設を検索").click()
+    query = page.get_by_label("施設名・住所・施設ID")
+    query.fill("横浜市")
+    query.press("Enter")
+    screen("このエリアのデータは未ダウンロードです")
+    button("データ管理画面を確認する").click()
+    screen("データ管理")
+    reserve = button("通信復帰時の自動ダウンロードを予約（デモ）")
+    reserve.click()
+    expect(page.get_by_text("デモ予約済み", exact=True)).to_be_visible()
+    page.reload()
+    expect(page.get_by_text("デモ予約済み", exact=True)).to_be_visible()
+    button("予約を取り消す").click()
+    expect(reserve).to_be_visible()
+    page.go_back()
+    screen("このエリアのデータは未ダウンロードです")
+    button("収録済みエリアの検索に戻る").click()
+    screen("施設を探す")
+    expect(query).to_have_value("")
     assert not errors, errors
 
 
@@ -91,7 +132,7 @@ def main():
                 page.set_default_timeout(8000)
                 visit(page, Client(app), site, origin)
                 page.close()
-                print(f"PASS 4画面・CSS・再照会時の状態破棄・案内無効（幅 {width}px）")
+                print(f"PASS 施設判定・デモナビ・データ管理の画面遷移（幅 {width}px）")
         finally:
             browser.close()
 

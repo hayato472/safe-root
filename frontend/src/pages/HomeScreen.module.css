@@ -1,44 +1,31 @@
-.header { min-height:62px; padding:10px 17px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #e4ebea; }
-.brand { display:flex; align-items:center; gap:3px; font:800 21px/.82 Arial,sans-serif; letter-spacing:-.04em; color:#173553; }
-.brand b { color:#00834e; }
-.brand img { width:30px; height:34px; }
-.about { margin-left:auto; color:#31596a; font-size:.82rem; font-weight:700; min-height:44px; padding:4px; }
-.about:hover { text-decoration:underline; }
-.intro { display:flex; justify-content:space-between; align-items:end; gap:8px; }
-.intro p { font-size:.78rem; color:#527078; margin:0 0 2px; }
-.intro span { color:#688187; font-size:.76rem; white-space:nowrap; }
-.location { margin-top:12px; border:1px solid #d8e5e1; background:#f8fbfa; border-radius:10px; display:flex; gap:9px; align-items:center; padding:9px 11px; }
-.location svg { color:#28745d; flex:none; }
-.location small { display:block; font-size:.72rem; color:#60767a; }
-.location strong { display:block; font-size:.9rem; }
-.chips { display:flex; gap:7px; flex-wrap:wrap; margin:11px 0; }
-.chip { font-weight:700; font-size:.76rem; border-radius:7px; padding:6px 8px; display:inline-flex; align-items:center; gap:5px; }
-.shelters { background:#e2f5e9; color:#075c36; }
-.unavailable { background:#eef2f2; color:#53676a; }
-.mapSection { border:1px solid #dbe7e2; border-radius:13px; overflow:hidden; }
-.siteCard { margin-top:12px; border:1px solid #bcdccd; border-left:4px solid #168758; border-radius:11px; padding:10px 12px; background:#f8fcfa; }
-.siteHeading { display:flex; justify-content:space-between; align-items:center; color:#36685b; font-size:.76rem; font-weight:700; }
-.siteHeading button { min-height:40px; min-width:40px; display:grid; place-items:center; }
-.siteCard p { margin:3px 0; font-size:.82rem; color:#4d696f; }
-.siteStatus { background:#eaf1ef; padding:6px 8px; margin:8px 0 4px; border-radius:6px; font-size:.76rem; color:#405f61; font-weight:700; }
-.siteCard small { color:#5b7476; font-size:.72rem; overflow-wrap:anywhere; }
-.actions { margin-top:15px; }
-.actions p { margin:4px 0 10px; color:#526c72; font-size:.82rem; }
-.primary,.search { width:100%; display:flex; justify-content:center; gap:9px; align-items:center; min-height:48px; padding:10px; border-radius:9px; font-weight:700; }
-.primary { background:#dce8e2; color:#53695f; }
-.search { border:1px solid #d8e1de; color:#607471; margin-top:8px; background:#f6f8f7; }
-.primary:disabled,.search:disabled { cursor:not-allowed; }
-.bottom { display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid #dce7e3; text-align:center; padding:11px 8px calc(11px + env(safe-area-inset-bottom)); gap:3px; font-size:.75rem; color:#718487; }
-.bottom span { line-height:1.35; }
-.bottom .active { color:#007a49; font-weight:700; }
-.bottom small { font-size:.66rem; }
-.infoDialog { width:min(90%, 430px); border:0; border-radius:15px; padding:22px; color:#17313c; }
-.infoDialog::backdrop { background:#0d2d3188; }
-.infoDialog p { font-size:.9rem; line-height:1.7; }
-.closeDialog { background:#007d4b; color:white; border-radius:9px; padding:10px 18px; width:100%; min-height:44px; font-weight:700; }
-@media (max-width:360px) { .header { padding-inline:12px; } .chip { font-size:.72rem; padding:5px 6px; } }
-.search.srEnabled { color:#006b42; border-color:#a5d3bc; background:#f0faf4; cursor:pointer; }
-.search.srEnabled:hover { background:#e0f5e9; }
-.homeReview { width:100%; margin-top:10px; min-height:44px; display:flex; align-items:center; justify-content:center; gap:8px; color:#006b42; border:1px solid #a5d3bc; border-radius:8px; font-weight:700; background:white; }
-.homeReview:hover { background:#e7f6ed; }
-.location>div { min-width:0; overflow-wrap:anywhere; }
+.header { min-height: 65px; padding: 8px 15px; display: flex; align-items: center; gap: 13px; border-bottom: 1px solid #e2ebe5; }
+.brand { display: flex; align-items: center; gap: 3px; font: 800 22px/.82 Arial,sans-serif; letter-spacing: -.05em; color: #173553; flex: none; }
+.brand b { color: #00834e; }
+.brand img { width: 27px; height: 30px; }
+.region { margin-left: auto; display: flex; align-items: center; gap: 5px; color: #14634f; padding: 3px 0; line-height: 1.45; }
+.region strong,.region small { display: block; }
+.region strong { color: #1f3942; font-size: .78rem; }
+.region small { color: var(--muted); font-size: .65rem; }
+.about { display: grid; place-items: center; flex: none; width: 44px; height: 44px; color: #546f70; border: 1px solid #e3ebe6; border-radius: 8px; }
+.about:hover { background: #eef8f0; }
+.main { display: flex; flex-direction: column; gap: 9px; background: #f8faf8; padding-top: 10px; }
+.location { border: 1px solid #dce8e1; background: white; border-radius: 10px; display: flex; gap: 9px; align-items: center; padding: 7px 9px; }
+.location > div { min-width: 0; overflow-wrap: anywhere; }
+.location h1 { font-size: .74rem; color: var(--muted); }
+.location strong { display: block; font-size: .91rem; margin-top: 2px; }
+.locationIcon { display: grid; place-items: center; background: #eaf6ef; color: #128158; width: 33px; height: 33px; border-radius: 50%; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chips > * { min-height: 44px; border-radius: 7px; padding: 4px 8px; display: flex; align-items: center; gap: 4px; font-weight: 700; font-size: .73rem; border: 1px solid transparent; }
+.shelters { color: #006b46; background: #e5f7ed; }
+.shelters[aria-pressed=true] { color: white; background: #00834f; }
+.aed { color: #9f3740; background: #ffedef; }
+.hazard { color: #8c4909; background: #fff0d8; }
+.hazard[aria-pressed=true] { border-color: #bc6617; }
+.mapSection { border: 1px solid #dbe7e2; border-radius: 12px; overflow: hidden; background: white; }
+.mapSection :global(.map) { height: clamp(270px, 43vh, 430px); }
+.siteCard { border: 1px solid #bcdccd; border-left: 4px solid #168758; border-radius: 10px; padding: 6px 11px 10px; background: white; }
+.siteHeading { display: flex; justify-content: space-between; align-items: center; color: #36685b; font-size: .75rem; font-weight: 700; }
+.siteHeading button { min-height: 44px; min-width: 44px; display: grid; place-items: center; }
+.siteCard p { margin: 3px 0 8px; font-size: .82rem; color: var(--muted); }
+.actions { display: grid; gap: 7px; }
+@media (max-width: 360px) { .header { padding-inline: 10px; gap: 8px; } }

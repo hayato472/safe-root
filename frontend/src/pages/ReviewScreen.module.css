@@ -1,8 +1,4 @@
-.reviewMain { padding:18px 16px 30px; }
-.reviewHeading { display:flex; justify-content:space-between; align-items:end; gap:8px; }
-.reviewHeading p { margin:0 0 2px; color:#577279; font-size:.8rem; }
-.reviewHeading span { color:#647c80; font-size:.76rem; white-space:nowrap; }
-.reviewHeading h1:focus { outline:none; }
+.reviewMain { padding:14px 16px 24px; }
 .reviewDisasters { margin:20px 0 0; padding:0; border:0; min-width:0; }
 .reviewDisasters legend { font-size:1rem; font-weight:700; }
 .reviewDisasters p { margin:4px 0 10px; font-size:.82rem; color:#536c71; }
@@ -12,7 +8,7 @@
 .reviewChoices span { display:grid; place-items:center; min-height:49px; border:1px solid #b7c9c2; border-radius:10px; font-weight:700; background:white; }
 .reviewChoices input:checked + span { border:2px solid #007c4b; color:#006b42; background:#e9f7ef; }
 .reviewChoices input:focus-visible + span { outline:3px solid var(--focus); outline-offset:2px; }
-.reviewSite,.reviewStatus { margin-top:20px; border:1px solid #dce7e3; border-radius:12px; padding:14px; }
+.reviewSite,.reviewStatus { margin-top:12px; border:1px solid #dce7e3; border-radius:12px; padding:12px; }
 .reviewSite { border-left:4px solid #168758; background:#f9fcfa; }
 .reviewKicker { font-size:.76rem; font-weight:700; color:#36685b; margin:0 0 4px; }
 .reviewSite h2 { font-size:1.08rem; line-height:1.5; overflow-wrap:anywhere; }
@@ -26,10 +22,7 @@
 .reviewStatus>p,.reviewPlaceholder p { font-size:.81rem; color:#526c72; margin:6px 0 0; line-height:1.6; }
 .reviewPlaceholder { margin-top:16px; background:#f4f7f6; border:1px dashed #b9cac4; border-radius:10px; padding:16px; text-align:center; }
 .reviewPlaceholder strong { color:#435e60; font-size:.88rem; }
-.reviewNav,.reviewSearch { width:100%; min-height:48px; border-radius:9px; font-weight:700; margin-top:10px; }
-.reviewNav { background:#e3ebe7; color:#5f7169; cursor:not-allowed; }
-.reviewSearch { border:1px solid #168758; color:#006b42; background:#fff; }
-.reviewSearch:hover { background:#eaf7ef; }
+.reviewActions { display:grid; gap:8px; margin-top:15px; padding:12px; border:1px solid #c8e1d2; border-radius:10px; background:#f3faf5; }
 .reviewSource { color:#647b7c; font-size:.73rem; margin:16px 0 0; }
 @media (max-width:360px) { .reviewMain { padding-inline:12px; } .reviewStatus dt { font-size:.69rem; } }
 .originReviewChange { margin-top:8px; }
@@ -43,8 +36,8 @@
 .apiResult p,.apiError p { color:#425e61; font-size:.84rem; line-height:1.6; margin:5px 0; }
 .apiError { margin-top:10px; padding:10px; background:#fff4dc; border-radius:8px; }
 .apiError button { color:#006b42; min-height:44px; font-weight:700; text-decoration:underline; }
-.reviewMapSection { margin-top:18px; border:1px solid #dbe7e2; border-radius:13px; overflow:hidden; }
-.reviewMapSection :global(.map) { height:clamp(240px, 38vh, 340px); }
+.reviewMapSection { margin-top:12px; border:1px solid #dbe7e2; border-radius:13px; overflow:hidden; }
+.reviewMapSection :global(.map) { height:clamp(210px, 31vh, 320px); }
 .hazardSource { padding-top:0; }
 /* 検査結果の見出しは色だけに依存せず、状態を文章でも伝える。 */
 .apiResult { border-left:4px solid #819b91; background:#f7faf8; }

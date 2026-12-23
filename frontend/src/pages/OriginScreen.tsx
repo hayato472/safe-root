@@ -4,12 +4,18 @@ import { useNavigation } from '../context/NavigationContext'
 import { places } from '../data/places'
 import type { Origin } from '../models/Origin'
 import { filterOrigins } from '../services/placeSearch.mjs'
+import { nearbyReferenceSite } from '../services/referenceArea'
 import '../styles/PlaceSearch.css'
 import styles from './OriginScreen.module.css'
 
 export function OriginScreen() {
-  const { origin: selected, navigate } = useNavigation()
-  const onSelect = (item: Origin) => navigate({ type: 'choose-origin', id: item.id }, 'replace')
+  const { origin: selected, navigate, view } = useNavigation()
+  const nearby = view.returnPage === 'nearby'
+  function onSelect(item: Origin) {
+    const candidate = nearby ? nearbyReferenceSite(places.sites, item) : null
+    if (candidate) navigate({ type: 'choose-nearby', originId: item.id, siteId: candidate.id }, 'replace')
+    else navigate({ type: 'choose-origin', id: item.id }, 'replace')
+  }
   const [query, setQuery] = useState('')
   const heading = useRef<HTMLHeadingElement>(null)
   const results = filterOrigins(places.origins, query)
@@ -19,12 +25,13 @@ export function OriginScreen() {
     heading.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }, [])
-  return <div className="app-shell">
+  return <>
     <ScreenHeader onBack={() => history.back()} />
     <main className="sr-main">
-      <div className="sr-heading"><div><p>STEP 9 の検査用地点</p>
+      <div className="sr-heading"><div><p>海老名・厚木の登録地点</p>
         <h1 ref={heading} tabIndex={-1}>出発地点を選択</h1></div></div>
-      <p className="sr-note">現在地は取得していません。道路との接続が未確認の地点も含みます。同名の地点はIDで区別してください。</p>
+      <p className="sr-note">{nearby ? '出発地点を選ぶと、参考地図上で近い登録施設を確認できます。' :
+        '登録地点から選択してください。同名の地点は地点IDで区別できます。'}</p>
       <label htmlFor="origin-query" className="sr-label">地点名・地点ID</label>
       <div className="sr-input-wrap"><span aria-hidden="true">⌕</span>
         <input id="origin-query" type="search" value={query} maxLength={100} autoComplete="off"
@@ -45,5 +52,5 @@ export function OriginScreen() {
             <p>登録名やIDの一部で検索してください。</p><button onClick={() => setQuery('')}>検索語をクリア</button></div>}
       </section>
     </main>
-  </div>
+  </>
 }

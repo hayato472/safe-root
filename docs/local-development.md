@@ -49,7 +49,7 @@ $python = Join-Path (Get-Location).Path ".venv-app\Scripts\python.exe"
 node .\backend\stage11\test.cjs
 ```
 
-Chrome がインストール済みで、ビルド済みの4画面を検査する場合は以下も実行できます。テスト用の判定を使い、外部にポートを開きません。
+Chrome がインストール済みで、ビルド済みの画面遷移を検査する場合は以下も実行できます。テスト用の判定を使い、外部にポートを開きません。
 
 ```powershell
 & $python -m pip install playwright==1.66.1

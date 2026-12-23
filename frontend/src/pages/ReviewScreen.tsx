@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { A33Panel } from '../components/A33Panel'
+import { Icon } from '../components/Icon'
 import { ReferenceMap } from '../components/ReferenceMap'
 import { ScreenHeader } from '../components/ScreenHeader'
 import { useNavigation } from '../context/NavigationContext'
@@ -13,10 +14,10 @@ import { verifyMapSite } from '../services/verifyMapSite'
 import styles from './ReviewScreen.module.css'
 
 export function ReviewScreen({ site }: { site: Site }) {
-  const { view: { disaster }, origin, navigate } = useNavigation()
+  const { view: { disaster }, origin, navigate, setSearchQuery } = useNavigation()
   const onOrigin = () => navigate({ type: 'origin' }, 'push')
   const onHome = () => navigate({ type: 'home' }, 'push')
-  const onSearch = () => navigate({ type: 'search' }, 'push')
+  const onSearch = () => { setSearchQuery(''); navigate({ type: 'search' }, 'push') }
   const onDisaster = (value: Disaster) => navigate({ type: 'disaster', value }, 'replace')
 
   const title = useRef<HTMLHeadingElement>(null)
@@ -36,13 +37,32 @@ export function ReviewScreen({ site }: { site: Site }) {
     title.current?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }, [])
-  return <div className="app-shell">
-    <ScreenHeader label="ホームへ戻る" onBack={() => { api.reset(); onHome() }} />
+  return <>
+    <ScreenHeader title="ルート採用・確認" label="ホームへ戻る" onBack={() => { api.reset(); onHome() }} />
     <main className={styles.reviewMain}>
-      <div className={styles.reviewHeading}>
-        <div><p>選択内容を確認</p><h1 ref={title} tabIndex={-1}>避難施設の確認</h1></div>
-        <span>画面 04 / 10</span>
-      </div>
+      <h1 ref={title} tabIndex={-1}>避難施設の確認</h1>
+
+      <section className={styles.reviewMapSection} aria-labelledby="review-map-title">
+        <div className="map-heading"><h2 id="review-map-title">周辺の参考地図</h2><span>表示用データ</span></div>
+        {mapSite ? <ReferenceMap key={mapSite.id + ':' + mapSite.xy.join(',')} selected={mapSite} origin={origin ?? undefined}
+          hazard={hazard.state === 'ready' && hazard.visible ? hazard.data : null} /> :
+          <p className="review-map-error" role="alert">施設情報を照合できないため、地図を表示できません。</p>}
+        <p className="map-note">施設と登録した出発地点の表示位置は概略です。</p>
+      </section>
+      <section className={styles.reviewSite} aria-labelledby="review-site-title">
+        <p className={styles.reviewKicker}>選択した施設</p>
+        <h2 id="review-site-title">{site.name}</h2>
+        <p className={styles.reviewAddress}>{site.address}</p>
+        <p className={styles.reviewId}>施設ID　{site.id} · 開設状況不明</p>
+      </section>
+      <section className={styles.reviewActions} aria-labelledby="demo-route-title">
+        <h2 id="demo-route-title">ルート操作を試す</h2>
+        <p className="flow-note">経路編集・ナビ・迂回は架空の地図で確認できます。</p>
+        <button className="action-primary" onClick={() => { api.reset(); navigate({ type: 'editor' }, 'push') }}>
+          経路を編集してデモナビへ <Icon name="arrow" />
+        </button>
+        <button className="action-secondary" onClick={() => { api.reset(); onSearch() }}>別の施設を探す</button>
+      </section>
 
       <fieldset className={styles.reviewDisasters}>
         <legend>災害の種類</legend>
@@ -69,21 +89,9 @@ export function ReviewScreen({ site }: { site: Site }) {
           {origin ? '出発地点を変更' : '出発地点を選択'}
         </button>
       </section>
-      <section className={styles.reviewSite} aria-labelledby="review-site-title">
-        <p className={styles.reviewKicker}>選択した施設</p>
-        <h2 id="review-site-title">{site.name}</h2>
-        <p className={styles.reviewAddress}>{site.address}</p>
-        <p className={styles.reviewId}>施設ID　{site.id}</p>
-      </section>
-
-      <section className={styles.reviewMapSection} aria-labelledby="review-map-title">
-        <div className="map-heading"><h2 id="review-map-title">選択した施設の参考地図</h2><span>表示用データ</span></div>
+      <section className={styles.reviewMapSection} aria-label="土砂災害区域の表示設定">
         <A33Panel state={hazard.state} visible={hazard.visible}
           onToggle={() => hazard.setVisible(!hazard.visible)} onRetry={hazard.retry} />
-        {mapSite ? <ReferenceMap key={mapSite.id + ':' + mapSite.xy.join(',')} selected={mapSite}
-          hazard={hazard.state === 'ready' && hazard.visible ? hazard.data : null} /> :
-          <p className="review-map-error" role="alert">施設情報を照合できないため、地図を表示できません。</p>}
-        <p className="map-note">施設の表示位置は概略です。実際の入口・現在地・経路は表示していません。</p>
         <p className={['map-note', styles.hazardSource].join(' ')}>出典　国土交通省「国土数値情報（土砂災害警戒区域データ A33-25）」を加工。取得データの同梱資料では2025年6月末時点。区域は随時変更されます。
           <a href="https://www.pref.kanagawa.jp/docs/jy2/dosyaho/terms.html" target="_blank" rel="noreferrer"> 神奈川県の情報を確認</a></p>
       </section>
@@ -124,9 +132,7 @@ export function ReviewScreen({ site }: { site: Site }) {
         <strong>経路・洪水浸水想定区域は準備中です</strong>
         <p>実際の浸水や通行可否は確認できません。</p>
       </div>
-      <button className={styles.reviewNav} disabled>ナビ開始（未対応）</button>
-      <button className={styles.reviewSearch} onClick={() => { api.reset(); onSearch() }}>別の施設を探す</button>
       <p className={styles.reviewSource}>検査データ {DATASET}<br />施設データ 2026年12月21日版<br />出典　国土地理院「指定緊急避難場所」</p>
     </main>
-  </div>
+  </>
 }

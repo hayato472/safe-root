@@ -13,7 +13,8 @@
 .map-controls button:hover { background:#ecf8f2; }
 .attribution { position:absolute; right:3px; bottom:2px; background:#fffffff0; padding:1px 4px; color:#1a5265; font-size:.66rem; }
 .map-note { padding:9px 12px; color:#516a70; font-size:.76rem; margin:0; line-height:1.55; }
-.map-pin-selected { background:#145c87; border-color:#fff; width:36px; height:36px; z-index:1; cursor:default; }
+.map-pin-selected { background:#c43238; border-color:#fff; width:36px; height:36px; z-index:1; cursor:default; }
+.map-origin { position:absolute; transform:translate(-50%, -50%); pointer-events:none; background:#146cc2; color:white; border:2px solid white; border-radius:50%; width:25px; height:25px; display:grid; place-items:center; box-shadow:0 1px 6px #315e99a0; }
 .review-map-error { padding:16px; color:#75481b; font-size:.86rem; margin:0; background:#fff4dc; }
 .hazard-extent { padding:7px 12px; background:#f4f7f6; border-bottom:1px solid #dbe7e2; }
 .hazard-extent p { color:#425b5e; font-size:.79rem; line-height:1.6; margin:5px 0; }
