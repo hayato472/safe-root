@@ -110,7 +110,7 @@ export function SearchScreen({ onBack, onSelect }: Props) {
       <section aria-labelledby="result-title">
         <div className="sr-section-head"><h2 id="result-title">{query.trim() ? '検索結果' : '登録施設'}</h2>
           <span>{results.length}件 / 全{places.sites.length}件</span></div>
-        <p className="sr-note sr-list-note">表示順はおすすめ順ではありません。選択するとホームで施設情報を確認できます。</p>
+        <p className="sr-note sr-list-note">表示順はおすすめ順ではありません。選択すると施設の確認画面を開きます。</p>
         {results.length ? <ul className="sr-list">{results.map(row)}</ul> :
           <div className="sr-empty"><strong>一致する施設がありません</strong>
             <p>登録名や住所の一部で検索してください。0件でも対象地域外とは判断できません。</p>

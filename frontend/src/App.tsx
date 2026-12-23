@@ -1,60 +1,56 @@
 import { useEffect, useState } from 'react'
 import { HomeScreen } from './pages/HomeScreen'
-import type { Site } from './pages/HomeScreen'
 import { SearchScreen } from './pages/SearchScreen'
 import { ReviewScreen } from './pages/ReviewScreen'
-import type { Disaster } from './pages/ReviewScreen'
 import { OriginScreen } from './pages/OriginScreen'
-import type { Origin } from './pages/OriginScreen'
+import places from './data/places.json'
+import { changeView, initialView, readView } from './history-model.mjs'
+import type { Action, View } from './history-model.mjs'
 import './App.css'
 
+const siteIds = new Set(places.sites.map(item => item.id))
+const originIds = new Set(places.origins.map(item => item.id))
+const hashFor = (page: View['page']) => page === 'home' ? '' : `#${page}`
+
 export default function App() {
-  const [page, setPage] = useState<'home' | 'search' | 'review' | 'origin'>('home')
-  const [site, setSite] = useState<Site | null>(null)
-  const [disaster, setDisaster] = useState<Disaster>('flood')
-  const [origin, setOrigin] = useState<Origin | null>(null)
+  const [view, setView] = useState<View>(() => ({ ...initialView }))
+  // 履歴を移動したら、同じ条件の画面でも以前の照会結果を復元しない。
+  const [historyEpoch, setHistoryEpoch] = useState(0)
+  const site = places.sites.find(item => item.id === view.siteId) ?? null
+  const origin = places.origins.find(item => item.id === view.originId) ?? null
 
   useEffect(() => {
-    // この画面を開き直した時はホームから開始する。
-    history.replaceState({ ...history.state, safeRootPage: 'home' }, '', location.pathname + location.search)
-    const change = (event: PopStateEvent) => {
-      const value = event.state?.safeRootPage
-      setPage(value === 'search' || value === 'review' || value === 'origin' ? value : 'home')
+    history.replaceState({ ...history.state, safeRoot: { ...initialView } }, '', location.pathname + location.search)
+    const onPop = (event: PopStateEvent) => {
+      setView(readView(event.state?.safeRoot, siteIds, originIds))
+      setHistoryEpoch(value => value + 1)
     }
-    window.addEventListener('popstate', change)
-    return () => window.removeEventListener('popstate', change)
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
   }, [])
 
-  function openSearch() {
-    history.pushState({ ...history.state, safeRootPage: 'search' }, '', '#search')
-    setPage('search')
+  function navigate(action: Action, mode: 'push' | 'replace') {
+    const next = readView(changeView(view, action), siteIds, originIds)
+    const url = location.pathname + location.search + hashFor(next.page)
+    const state = { ...history.state, safeRoot: next }
+    if (mode === 'push') history.pushState(state, '', url)
+    else history.replaceState(state, '', url)
+    setView(next)
   }
-  function openOrigin() {
-    history.pushState({ ...history.state, safeRootPage: 'origin' }, '', '#origin')
-    setPage('origin')
-  }
-  function home() {
-    if (history.state?.safeRootPage === 'search') history.back()
-    else {
-      history.pushState({ ...history.state, safeRootPage: 'home' }, '', location.pathname + location.search)
-      setPage('home')
-    }
-  }
-  function select(selected: Site) {
-    setSite(selected)
-    history.pushState({ ...history.state, safeRootPage: 'review' }, '', '#review')
-    setPage('review')
-  }
-  function review() {
-    if (!site) return
-    history.pushState({ ...history.state, safeRootPage: 'review' }, '', '#review')
-    setPage('review')
-  }
-  if (page === 'search') return <SearchScreen onBack={home} onSelect={select} />
-  if (page === 'origin') return <OriginScreen selected={origin} onBack={() => history.back()}
-    onSelect={item => { setOrigin(item); history.back() }} />
-  if (page === 'review' && site) return <ReviewScreen key={site.id + '|' + (origin?.id ?? '') + '|' + disaster} site={site} disaster={disaster}
-    origin={origin} onOrigin={openOrigin} onDisaster={setDisaster} onSearch={openSearch} onHome={home} />
-  return <HomeScreen site={site} setSite={setSite} onSearch={openSearch} onReview={review}
-    origin={origin} onOrigin={openOrigin} />
+
+  if (view.page === 'search') return <SearchScreen onBack={() => history.back()}
+    onSelect={item => navigate({ type: 'choose-site', id: item.id }, 'push')} />
+  if (view.page === 'origin') return <OriginScreen selected={origin} onBack={() => history.back()}
+    onSelect={item => navigate({ type: 'choose-origin', id: item.id }, 'replace')} />
+  if (view.page === 'review' && site) return <ReviewScreen
+    key={`${site.id}|${origin?.id ?? ''}|${view.disaster}|${historyEpoch}`}
+    site={site} disaster={view.disaster} origin={origin}
+    onOrigin={() => navigate({ type: 'origin' }, 'push')}
+    onDisaster={value => navigate({ type: 'disaster', value }, 'replace')}
+    onSearch={() => navigate({ type: 'search' }, 'push')}
+    onHome={() => navigate({ type: 'home' }, 'push')} />
+  return <HomeScreen site={site} setSite={item => navigate({ type: 'set-site', id: item?.id ?? null }, 'replace')}
+    onSearch={() => navigate({ type: 'search' }, 'push')}
+    onReview={() => navigate({ type: 'review' }, 'push')}
+    origin={origin} onOrigin={() => navigate({ type: 'origin' }, 'push')} />
 }
