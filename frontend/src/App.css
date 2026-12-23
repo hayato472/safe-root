@@ -172,3 +172,13 @@ dialog p { font-size:.9rem; line-height:1.7; }
 .facility-zone { background:#145c87; }
 .hazard-extent { padding:7px 12px; background:#f4f7f6; border-bottom:1px solid #dbe7e2; }
 .hazard-source { padding-top:0; }
+
+
+/* 検査結果の見出しは色だけに依存せず、状態を文章でも伝える。 */
+.api-result { border-left:4px solid #819b91; background:#f7faf8; }
+.api-result--caution { border-left-color:#a96a12; background:#fff8e9; }
+.api-result--error { border-left-color:#a44136; background:#fff4f1; }
+.api-result .api-result-label { margin:0 0 3px; color:#4c6663; font-size:.75rem; font-weight:700; }
+.api-result strong { display:block; font-size:1rem; line-height:1.5; }
+
+.result-reload { min-height:44px; padding:7px 0; color:#006b42; font-weight:700; text-decoration:underline; }

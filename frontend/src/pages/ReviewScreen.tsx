@@ -4,6 +4,7 @@ import type { Site } from './HomeScreen'
 import type { Origin } from './OriginScreen'
 import { DATASET } from '../services/route-state.mjs'
 import { useRouteReview } from '../services/useRouteReview'
+import { presentReview } from '../services/review-presentation.mjs'
 import { useA33Overlay } from '../services/useA33Overlay'
 import { A33Panel } from './A33Panel'
 import places from '../data/places.json'
@@ -24,6 +25,7 @@ export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onS
   const api = useRouteReview()
   const hazard = useA33Overlay()
   const details = api.result?.details
+  const resultView = presentReview(api.result?.status ?? 'idle')
   const matching = places.sites.filter(item => item.id === site.id)
   const canonical = matching.length === 1 ? matching[0] : null
   const mapSite = places.dataset === DATASET && canonical &&
@@ -110,13 +112,17 @@ export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onS
         {api.optionsState === 'ready' && <p>地点一覧とデータの版を照合済みです。</p>}
         <button className="review-lookup" disabled={!origin || api.optionsState !== 'ready' || api.result?.status === 'pending'}
           onClick={() => { if (origin) api.run({origin_id: origin.id, site_id: site.id, event: disaster}) }}>
-          {api.result?.status === 'pending' ? '照会中…' : 'この条件で判定を照会'}
+          {api.result?.status === 'pending' ? '照会中…' : api.result && !['idle', 'reset'].includes(api.result.status) ? 'この条件でもう一度照会' : 'この条件で判定を照会'}
         </button>
         {!origin && <p>照会するには出発地点を選択してください。</p>}
-        <div className="api-result" aria-live="polite" aria-atomic="true">
-          <strong>検査結果　{api.result?.status ?? 'idle'}</strong>
-          <p>{api.result?.text ?? '地点と災害種別を選んでください。'}</p>
-          {details?.reason && <p>{reasons[details.reason]}（{details.reason}）</p>}
+        <div className={`api-result api-result--${resultView.tone}`} aria-live="polite" aria-atomic="true">
+          <p className="api-result-label">検査用の照会結果</p>
+          <strong>{resultView.heading}</strong>
+          <p>{resultView.message}</p>
+          {details?.origin_contact && details?.destination_contact && <p>到着側も収録区域に重なります。</p>}
+          {details?.reason && <p>{reasons[details.reason]}</p>}
+          {api.result?.status === 'version_mismatch' &&
+            <button className="result-reload" onClick={api.reload}>地点一覧を再照合</button>}
         </div>
         <dl>
           <div><dt>出発側</dt><dd>{contact(details?.origin_contact)}</dd></div>
@@ -137,3 +143,4 @@ export function ReviewScreen({ site, origin, onOrigin, disaster, onDisaster, onS
     </main>
   </div>
 }
+
