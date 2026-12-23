@@ -1,3 +1,5 @@
+import './A33Panel.css'
+
 type Props = {
   state: 'loading' | 'ready' | 'error'
   visible: boolean

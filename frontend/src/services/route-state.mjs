@@ -1,3 +1,5 @@
+import { postStatus } from '../contact/routeStatus.mjs'
+
 /** 開発検査用。外部データをHTMLとして挿入しない。React側は onState に画面リセット処理を渡す。 */
 export const DATASET="step8-5c059b8e701e61b7";
 export const SCHEMA="safe-root.route-status.v1";
@@ -61,16 +63,6 @@ export function validateResponse(envelope, request){
   }else if(a!==null||z!==null)return null;
   // 画面への受け渡しも許可した値に限定。未知の応答から地図データを読み込まない。
   return Object.freeze({status:b.status,origin_contact:a,destination_contact:z,reason:b.reason});
-}
-
-export async function postStatus(q,signal){
-  const res=await fetch("/api/dev/route-status",{
-    method:"POST",headers:{"Content-Type":"application/json"},cache:"no-store",
-    redirect:"error",body:JSON.stringify(q),signal
-  });
-  if(!/^application\/json(?:;|$)/i.test(res.headers.get("content-type")||"")||
-     !/\bno-store\b/i.test(res.headers.get("cache-control")||""))return null;
-  try{return {http:res.status,body:await res.json()}}catch{return null}
 }
 
 export function createStatusController({send=postStatus,clearRoute,onState,timeoutMs=8000}){

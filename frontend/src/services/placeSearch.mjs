@@ -27,3 +27,9 @@ export function sanitizeHistory(raw, sites, now = Date.now()) {
   return [...unique].map(([id, at]) => ({ id, at }))
     .sort((a, b) => b.at - a.at).slice(0, MAX_RECENT)
 }
+
+export function filterOrigins(origins, query) {
+  const words = normalize(query).trim().split(/\s+/u).filter(Boolean)
+  return origins.filter(item =>
+    words.every(word => [item.name, item.id].some(field => normalize(field).includes(word))))
+}

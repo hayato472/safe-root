@@ -1,0 +1,19 @@
+.map-heading { display:flex; align-items:center; justify-content:space-between; gap:5px; padding:10px 12px; }
+.map-heading span { color:#647c80; font-size:.73rem; }
+.map { position:relative; height:clamp(280px, 43vh, 420px); overflow:hidden; background:#edf2eb; }
+.map canvas { width:100%; height:100%; touch-action:none; cursor:grab; }
+.map canvas:active { cursor:grabbing; }
+.station { position:absolute; pointer-events:none; font-size:.67rem; background:#fffef2e8; border:1px solid #aabcb2; padding:2px 5px; border-radius:4px; white-space:nowrap; transform:translate(-50%, -50%); }
+.map-pin { position:absolute; transform:translate(-50%, -80%); background:#078956; color:#fff; border:2px solid white; width:31px; height:31px; border-radius:50% 50% 50% 5px; box-shadow:0 2px 5px #294a4566; display:grid; place-items:center; }
+.map-pin svg { transform:rotate(0deg); }
+.map-pin:hover { background:#005b38; }
+.map-controls { position:absolute; right:10px; top:10px; display:grid; border:1px solid #d5e0dc; border-radius:7px; overflow:hidden; background:white; box-shadow:0 2px 6px #192c2d22; }
+.map-controls button { width:40px; height:40px; font-size:1.4rem; color:#285759; }
+.map-controls button + button { border-top:1px solid #dce6e2; }
+.map-controls button:hover { background:#ecf8f2; }
+.attribution { position:absolute; right:3px; bottom:2px; background:#fffffff0; padding:1px 4px; color:#1a5265; font-size:.66rem; }
+.map-note { padding:9px 12px; color:#516a70; font-size:.76rem; margin:0; line-height:1.55; }
+.map-pin-selected { background:#145c87; border-color:#fff; width:36px; height:36px; z-index:1; cursor:default; }
+.review-map-error { padding:16px; color:#75481b; font-size:.86rem; margin:0; background:#fff4dc; }
+.hazard-extent { padding:7px 12px; background:#f4f7f6; border-bottom:1px solid #dbe7e2; }
+.hazard-extent p { color:#425b5e; font-size:.79rem; line-height:1.6; margin:5px 0; }

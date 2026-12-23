@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { loadA33 } from './a33'
-import type { A33Overlay } from './a33'
+import { loadA33 } from '../contact/landslide'
+import type { A33Overlay } from '../models/A33Overlay'
 type LayerState = 'loading' | 'ready' | 'error'
 const unavailable = () => !navigator.onLine || Boolean(navigator.serviceWorker?.controller)
 

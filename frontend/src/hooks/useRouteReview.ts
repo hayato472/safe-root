@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import places from '../data/places.json'
-import { loadOptions } from './options.mjs'
-import type { Options } from './options.mjs'
-import { createStatusController } from './route-state.mjs'
-import type { ScreenState, Selection } from './route-state.mjs'
+import { places } from '../data/places'
+import { loadOptions } from '../contact/routeOptions.mjs'
+import type { Options } from '../models/RouteOptions'
+import { createStatusController } from '../services/route-state.mjs'
+import type { ScreenState, Selection } from '../models/RouteReview'
 
 type OptionsState = 'loading' | 'ready' | 'error'
-const matches = (items: {id: string, name: string}[], table: Readonly<Record<string, string>>) =>
+const matches = (items: readonly {id: string, name: string}[], table: Readonly<Record<string, string>>) =>
   items.length === Object.keys(table).length && new Set(items.map(item => item.id)).size === items.length &&
   items.every(item => table[item.id] === item.name)
 const unavailable = () => !navigator.onLine || Boolean(navigator.serviceWorker?.controller)
