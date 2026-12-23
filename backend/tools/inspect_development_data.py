@@ -33,11 +33,10 @@ def main():
         contract.require(row["id"] not in names, "起点 ID が重複しています")
         names[row["id"]] = name
     contract.require(set(names) == set(catalog.origins) | set(catalog.held), "起点一覧が不一致です")
-    for key, name in catalog.origins.items():
-        contract.require(names[key] == name, "起点名称が不一致です")
     inventory = build_inventory(catalog, contract.parse(files["point-audit.json"]),
                                 contract.parse(files["flood-diagnostic.json"]))
     for row in inventory["origins"]:
+        row["catalog_name"] = row["name"]
         row["name"] = names[row["id"]]
     inventory["dataset"] = contract.DATASET
     print(json.dumps(inventory, ensure_ascii=False, indent=2, allow_nan=False))
