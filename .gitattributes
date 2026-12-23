@@ -1,0 +1,4 @@
+# These files are checked byte-for-byte by the existing STEP 7 and 8 inspectors.
+/backend/routing/sagami3/engine.js text eol=lf
+/backend/processors/sagami3/hazards.py text eol=lf
+/backend/stage6_5/run.py text eol=lf
