@@ -1,4 +1,4 @@
-import { DATASET } from './route-state.mjs'
+import { DATASET } from '../services/route-state.mjs'
 
 // STEP 8.5 の正規の ID と名称の組。辞書の並び順だけが変わっても照合する。
 const fingerprint = '7b9e50fe928af66f893a81aa279ff33b5c4873842804428a500893a981caced0'

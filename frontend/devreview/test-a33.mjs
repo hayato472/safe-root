@@ -3,8 +3,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
-const { loadA33, countA33Candidates, viewLeavesA33Bounds } =
-  await import(pathToFileURL(resolve('src/services/a33.ts')).href)
+const { loadA33 } = await import(pathToFileURL(resolve('src/contact/landslide.ts')).href)
+const { countA33Candidates, viewLeavesA33Bounds } = await import(pathToFileURL(resolve('src/services/mapBounds.ts')).href)
 const bytes = readFileSync(process.argv[2])
 const headers = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }
 const response = (body, status = 200, h = headers) => new Response(body, { status, headers: h })

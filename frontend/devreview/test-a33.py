@@ -13,7 +13,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(ROOT / "backend"))
-import a33  # noqa: E402
+from src.services import landslide_service as a33
+from src.repositories.landslide_repository import LAYER_PATH, AREA_PATH
 import run  # noqa: E402
 
 
@@ -33,7 +34,7 @@ def main():
     assert data["dataset"] == "step8-5c059b8e701e61b7"
     assert data["counts"] == {"warning": 215, "special": 175}
     assert len(data["polygons"]) == 390
-    source = json.loads((ROOT / a33.LAYER_PATH).read_text(encoding="utf-8-sig"))
+    source = json.loads((ROOT / LAYER_PATH).read_text(encoding="utf-8-sig"))
     for feature, polygon in zip(source["features"], data["polygons"], strict=True):
         assert feature["properties"]["A33_002"] == polygon["zone"]
         original = feature["geometry"]["coordinates"]
@@ -58,14 +59,14 @@ def main():
         fixture.write_bytes(reply.data)
         subprocess.run([node, str(HERE / "test-a33.mjs"), str(fixture)],
                        cwd=ROOT / "frontend", check=True, timeout=30)
-        for relative in (a33.LAYER_PATH, a33.AREA_PATH,
+        for relative in (LAYER_PATH, AREA_PATH,
                          "data/processed/sagami3/2026-12-20/stage8/2026-12-21/checksums.json",
                          "data/processed/sagami3/2026-12-20/stage8/2026-12-21/inputs.json"):
             dest = tmp / relative
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / relative, dest)
         assert a33.payload(tmp) == reply.data
-        layer = tmp / a33.LAYER_PATH
+        layer = tmp / LAYER_PATH
         layer.write_bytes(layer.read_bytes() + b" ")
         try:
             a33.payload(tmp)
