@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'none'">
+<title>Safe Root ｜ 3駅の経路比較</title>
+<style>@@LEAF_CSS@@</style>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#153842;--teal:#006c64;--blue:#204989;--orange:#b23e16;--line:#d3e0dc}
+body{margin:0;font:14px/1.6 "Yu Gothic UI",Meiryo,sans-serif;color:var(--ink);background:#f6f8f6}
+header{background:#123b40;color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header strong{font:700 21px system-ui;letter-spacing:.5px}
+header small{border-left:1px solid #79a3a6;padding-left:14px;margin-left:14px;font-size:13px}
+header span{font-size:12px;color:#f9de98;font-weight:700}
+main{display:grid;grid-template-columns:395px minmax(0,1fr);height:calc(100dvh - 58px)}
+aside{padding:18px 20px;background:#fff;overflow:auto}
+h1,h2,p{margin:0}h1{font-size:21px}h2{font-size:15px}
+label,button,select{font:inherit;color:inherit}
+select,button{background:white;border:1px solid #bbcdcb;border-radius:7px;padding:7px 9px;min-width:0}
+select{display:block;width:100%;margin-top:4px;font-size:14px}
+label{font-weight:600;font-size:13px}
+button{cursor:pointer;font-weight:600;font-size:13px}
+button:hover:not(:disabled){background:#e8f5f1;border-color:var(--teal)}
+:focus-visible{outline:3px solid #cd8208;outline-offset:1px}
+button:disabled{opacity:.5;cursor:default}
+input{vertical-align:middle;accent-color:var(--teal)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:13px 0 8px}
+.inline{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.split{justify-content:space-between}
+.stack{border-top:1px solid var(--line);margin-top:15px;padding-top:12px;display:grid;gap:8px}
+.note,small{font-size:12px;color:#516b71;line-height:1.6}
+#status{font-size:13px;color:var(--teal);font-weight:600}
+#delta{font-weight:600;font-size:13px;background:#e9f4f1;border-radius:7px;padding:9px}
+table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;font-size:13px}
+td,th{text-align:right;padding:6px 0;border-bottom:1px solid #e6eeeb}
+td:first-child,th:first-child{text-align:left}
+th{font-size:12px;color:#517076}
+td:first-child{font-weight:bold}
+#metric td:nth-child(2){font-size:15px;font-weight:700}
+.blue{color:var(--blue)}.orange{color:var(--orange)}
+#mapArea{position:relative;isolation:isolate}
+#map{height:100%;width:100%;background:#eef1ed}
+.badge{font-size:13px;border-radius:18px;background:#153842;color:white;padding:3px 11px;white-space:nowrap;display:inline-block;box-shadow:0 1px 5px #17394244}
+.legend{position:absolute;bottom:26px;left:14px;z-index:500;max-width:calc(100% - 28px);padding:8px 13px;background:#fffe;border-radius:8px;display:flex;gap:10px 16px;align-items:center;flex-wrap:wrap;box-shadow:0 1px 7px #03272b22;font-size:12px;pointer-events:none}
+.legend b:before{content:"";display:inline-block;vertical-align:middle;width:24px;margin-right:6px}
+.legend .blue:before{border-top:4px solid var(--blue)}
+.legend .orange:before{border-top:4px dashed var(--orange)}
+.legend .zone:before{background:#dfb2cf;height:11px}
+.warn{padding:9px 10px;background:#fff4dc;color:#70421c;font-size:12px;border-radius:6px}
+[hidden]{display:none!important}
+#notice{margin-top:8px}
+details{margin-top:10px;font-size:12px}
+summary{cursor:pointer}
+pre{white-space:pre-wrap}
+#block.active{background:#98401d;color:#fff}
+.leaflet-container{font-family:inherit}
+@media(max-width:800px){header{padding:9px 12px;gap:4px}main{display:flex;flex-direction:column;height:auto}aside{order:2;padding:16px}#mapArea{height:46dvh;min-height:295px}.legend{bottom:22px;gap:3px 8px;font-size:11px}#map .leaflet-control-attribution{font-size:9px}}
+</style></head>
+<body>
+<header><div><strong>Safe Root</strong><small>相模川周辺の3駅</small></div><span>開発用 ｜ 実際の避難案内には使用できません</span></header>
+<main><aside>
+<div class="inline split"><h1>徒歩経路の比較</h1><small id="batch"></small></div>
+<div class="pair">
+<label>出発駅<select id="station"></select></label>
+<label>災害種別<select id="event"><option value="flood">洪水</option><option value="slide">土砂災害</option></select></label>
+</div>
+<label>指定緊急避難場所<select id="site"></select></label>
+<div class="inline" style="margin-top:9px"><label><input type="checkbox" id="checked">確認済みの接続点のみ</label><label><input type="checkbox" id="omit">橋・トンネル等を除く</label></div>
+<div id="notice" class="warn">入口と出口は未確認です。区域との重なりが 0 m でも安全性や通行可否は判断できません。</div>
+<section class="stack">
+<div id="status" role="status">地図と探索エンジンを準備中…</div>
+<div id="results" hidden>
+<table id="metric"><thead><tr><th>経路</th><th>総距離</th><th>区域内</th><th id="peak"></th></tr></thead><tbody></tbody></table>
+<div id="delta"></div></div>
+<p class="note" id="detail"></p>
+</section>
+<section class="stack">
+<div class="inline split"><h2>通行止めの試験</h2><small id="count"></small></div>
+<div class="inline"><button id="mid">比較案の中央の辺を閉鎖</button><button id="block">地図で指定</button><button id="reset">全解除</button></div>
+<p class="note" id="action">指定した区間を両方向とも除き、同じ目的地で再計算します。</p>
+</section>
+<section class="stack">
+<h2>道路への接続点</h2>
+<div class="inline"><button id="from">駅を拡大</button><button id="to">施設を拡大</button><button id="fit">経路全体</button></div>
+<p id="connections" class="note"></p>
+<p class="note" id="picked">白丸は資料の代表点、濃色の丸は道路上の計算点です。拡大時に小さな点をクリックすると道路ノードのIDを表示します。</p>
+</section>
+<details><summary>計算条件と出典</summary>
+<p>比較案は総距離に対象区域内距離の3倍を加えて探索します。洪水は最大ランク、土砂は特別警戒区域への新たな進入を制限。実際の浸水や開設状況は未反映です。区域と道路の重なりは平面上の計算で、橋・高架等の高さを考慮しません。</p>
+<p>© OpenStreetMap contributors (ODbL)・国土地理院・神奈川県・厚木市・海老名市・国土交通省 国土数値情報 A31b / A33 / N03 を加工。区域は簡略表示。開発端末内で利用してください。</p>
+<pre>@@LICENSE@@</pre></details>
+</aside>
+<section id="mapArea"><div id="map" aria-label="経路と災害区域の確認地図"></div>
+<div class="legend"><b class="blue">距離最短</b><b class="orange">比較案</b><b class="zone" id="legend">浸水想定区域</b><span>× 閉鎖</span></div></section>
+</main>
+<script>@@LEAF_JS@@</script>
+<script type="application/json" id="graph">@@GRAPH@@</script>
+<script type="application/json" id="layers">@@LAYERS@@</script>
+<script id="engine" type="text/plain">@@ENGINE@@</script>
+<script>@@VIEW@@</script>
+</body></html>

@@ -1,0 +1,102 @@
+{
+  "area_id": "sagami3",
+  "bbox_order": "west,south,east,north EPSG:4326",
+  "core": [
+    139.35,
+    35.425,
+    139.405,
+    35.465
+  ],
+  "outer": [
+    139.338,
+    35.415,
+    139.417,
+    35.475
+  ],
+  "cities": {
+    "14212": "厚木市",
+    "14215": "海老名市"
+  },
+  "stations": [
+    "本厚木",
+    "厚木",
+    "海老名"
+  ],
+  "odpt_end": "2027-03-12",
+  "sources": {
+    "atsugi": {
+      "path": "shelters/atsugi/142123_evacuation_space.csv",
+      "page": "https://www.city.atsugi.kanagawa.jp/soshiki/kikikanrika/opendata/45597.html",
+      "title": "厚木市 指定緊急避難場所",
+      "url": "https://www.city.atsugi.kanagawa.jp/material/files/group/4/142123_evacuation_space.csv"
+    },
+    "ebina": {
+      "path": "shelters/ebina/142158_evacuation_space.csv",
+      "page": "https://www.city.ebina.kanagawa.jp/shisei/denshi/opendata/1017607.html",
+      "title": "海老名市 避難所又は避難場所",
+      "url": "https://www.city.ebina.kanagawa.jp/_res/projects/default_project/_page_/001/017/607/142158_evacuation_space.csv"
+    },
+    "pref_emergency": {
+      "path": "shelters/kanagawa/260330_shiteikinkyu.csv",
+      "page": "https://www.pref.kanagawa.jp/docs/j8g/bousai/1_7748_9_8.html",
+      "title": "神奈川県 指定緊急避難場所（照合）",
+      "url": "https://www.pref.kanagawa.jp/documents/8946/260330_shiteikinkyu.csv"
+    },
+    "pref_shelter": {
+      "path": "shelters/kanagawa/260330_shiteiippan.csv",
+      "page": "https://www.pref.kanagawa.jp/docs/j8g/bousai/1_7748_9_8.html",
+      "title": "神奈川県 指定一般避難所",
+      "url": "https://www.pref.kanagawa.jp/documents/8946/260330_shiteiippan.csv"
+    },
+    "gsi_emergency": {
+      "path": "shelters/gsi/emergency_14.csv",
+      "page": "https://hinanmap.gsi.go.jp/index.html",
+      "title": "国土地理院 神奈川県 指定緊急避難場所（照合）"
+    },
+    "gsi_shelter": {
+      "path": "shelters/gsi/shelter_14.csv",
+      "page": "https://hinanmap.gsi.go.jp/index.html",
+      "title": "国土地理院 神奈川県 指定避難所"
+    },
+    "flood10": {
+      "path": "flood/A31b-25_10_5339_GEOJSON.zip",
+      "page": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A31b-2025.html",
+      "title": "国土交通省 洪水予報河川・水位周知河川"
+    },
+    "flood20": {
+      "path": "flood/A31b-25_20_5339_GEOJSON.zip",
+      "page": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A31b-2025.html",
+      "title": "国土交通省 その他の河川"
+    },
+    "landslide": {
+      "path": "landslide/A33-25_14_GEOJSON.zip",
+      "page": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A33-2025.html",
+      "title": "国土交通省 土砂災害警戒区域等（条件付公開）"
+    },
+    "boundary": {
+      "path": "boundaries/N03-20260101_14_GML.zip",
+      "page": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-2026.html",
+      "title": "国土交通省 行政区域"
+    },
+    "roads": {
+      "path": "roads/walk.graphml",
+      "page": "https://www.openstreetmap.org/copyright",
+      "title": "OSMnx 徒歩グラフ（未簡略化）"
+    },
+    "base": {
+      "path": "basemap/features.geojson",
+      "page": "https://www.openstreetmap.org/copyright",
+      "title": "OSMnx 水域・河川・公園・鉄道等"
+    },
+    "rail": {
+      "path": "private/odakyu.json",
+      "page": "https://ckan.odpt.org/dataset/odakyu__r_station",
+      "title": "ODPT 小田急 駅情報（限定）"
+    },
+    "bus": {
+      "path": "private/kanachu.json",
+      "page": "https://ckan.odpt.org/dataset/kanachu__b_busstop",
+      "title": "ODPT 神奈中 バス停情報（限定）"
+    }
+  }
+}

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Safe Root｜3駅周辺のデータ点検</title><style>
+/*LEAFLET_CSS*/
+*{box-sizing:border-box}body{margin:0;font:14px/1.6 'Yu Gothic UI',Meiryo,sans-serif;color:#1e3840}
+main{display:grid;grid-template-columns:336px 1fr;height:100dvh}
+aside{overflow:auto;padding:21px;background:#fcfdfc;border-right:1px solid #d4ddd8}
+header{font-size:12px;color:#356859;display:flex;justify-content:space-between}
+h1{font-size:21px;margin:6px 0}p{margin:5px 0}small{font-size:12px;color:#51676a}hr{border:0;border-top:1px solid #dde4e2;margin:14px 0}
+#map{background:#f3f2ea}label{display:flex;align-items:center;gap:8px;margin:5px 0}input{accent-color:#00675e}
+input[type=checkbox]{height:16px;width:16px;margin:0}button,select,input[type=search]{font:inherit;cursor:pointer;border:1px solid #cbd6d4;background:white;border-radius:5px;padding:6px 8px;color:inherit}
+button:hover,button:focus{background:#e2f1eb}select,input[type=search]{width:100%;margin:4px 0}input[type=search]{cursor:text}
+#results button{display:block;text-align:left;width:100%;margin:4px 0;padding:8px}
+#results span{display:block;font-size:12px;color:#995221}
+.sw{width:11px;height:11px;border-radius:3px;display:inline-block}.badge{font-size:12px;color:#884019;background:#fbefdc;padding:7px 10px;border-radius:6px;margin:8px 0}
+.leaflet-popup-content{white-space:pre-line;font-size:14px;line-height:1.6}
+.station{font-weight:bold;color:#182b43;border:none;font-size:13px}
+#legend{padding:6px 0;font-size:12px}#legend div{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#zoom{display:flex;gap:4px;flex-wrap:wrap;margin:10px 0}#zoom button{font-size:13px}
+#route-review label{display:block;font-weight:650}
+#route-status{margin:10px 0;padding:8px 10px;border-left:3px solid #176353;background:#edf7f3}
+.route-line{display:inline-block;width:18px;vertical-align:middle;border-top:4px solid #136b62}
+.route-line.in-zone{border-color:#aa3052;border-top-style:dashed}
+@media(max-width:730px){main{grid-template-columns:1fr;grid-template-rows:48dvh 52dvh}#map{grid-row:1}aside{padding:14px 18px}}
+</style></head>
+<body><main><aside><header><b>SAFE ROOT</b><span id="batch"></span></header>
+<h1>3駅周辺のデータ点検</h1><div class="badge">開発用。開設・通行状況は未確認です。避難案内には使えません。</div>
+<section id="route-review" hidden>
+ <label>出発口<select id="route-origin"></select></label>
+ <label>災害種別<select id="route-event"><option value="flood">洪水</option><option value="slide">土砂災害</option></select></label>
+ <label>指定緊急避難場所<select id="route-site"></select></label>
+ <div id="route-status" role="status"></div>
+ <p><i class="route-line" aria-hidden="true"></i> 徒歩経路候補<br><i class="route-line in-zone" aria-hidden="true"></i> 洪水想定区域内を通る部分</p>
+ <small>北口・南口は現地未確認の接続候補です。経路線は施設側の道路接続点までです。</small><hr>
+</section>
+<div id="zoom"></div><div id="layers"></div><div id="legend"></div>
+<small>色のない道路も安全とは限りません。破線は出発範囲、外枠は調査範囲です。</small>
+<hr><b>施設を探す</b>
+<select id="role" aria-label="施設の種類"><option value="emergency_sites">指定緊急避難場所</option><option value="shelters">指定避難所</option></select>
+<select id="risk" aria-label="指定災害"><option value="">すべての指定</option><option value="flood">洪水の指定あり</option><option value="slide">土砂災害の指定あり</option><option value="quake">地震の指定あり</option></select>
+<input id="find" type="search" placeholder="施設名・住所を検索" aria-label="施設名・住所">
+<label><input type="checkbox" id="issues" checked>要確認の施設だけ表示</label>
+<small>橙は要確認、緑は自動検査の指摘なし。施設を選ぶと市の照合候補を紫で表示します。点線は座標差です。</small>
+<div id="count" aria-live="polite"></div><div id="results"></div>
+<hr><small>原典　国土地理院、厚木市、海老名市、神奈川県、国土交通省「国土数値情報」A31b・A33・N03を加工。施設の指定は国土地理院の記録です。最新の指定は自治体に確認してください。背景・駅・道路 © OpenStreetMap contributors（ODbL 1.0） https://www.openstreetmap.org/copyright</small>
+</aside><div id="map" aria-label="施設と道路の確認地図"></div></main>
+<script>/*LEAFLET_JS*/
+</script><script>
+const data=/*BUNDLE*/;
+const $=id=>document.getElementById(id);
+const map=L.map('map',{preferCanvas:true,attributionControl:false,minZoom:12,maxZoom:20});
+L.control.attribution({prefix:false}).addAttribution('© OpenStreetMap contributors · 国土交通省 · 国土地理院').addTo(map);
+const latlng=p=>[p[1],p[0]],bb=b=>[[b[1],b[0]],[b[3],b[2]]];
+const home=()=>map.fitBounds(bb(data.outer),{padding:[12,12]});
+home();$('batch').textContent=data.batch;
+function btn(t,fun,parent){let b=document.createElement('button');b.textContent=t;b.onclick=fun;$(parent).appendChild(b);return b}
+btn('全域',home,'zoom');
+function label(layer,title,color,on){
+ const l=document.createElement('label'),c=document.createElement('input'),s=document.createElement('span');
+ c.type='checkbox';c.checked=on;s.className='sw';s.style.background=color;
+ c.onchange=()=>c.checked?layer.addTo(map):map.removeLayer(layer);
+ l.append(c,s,title);$('layers').appendChild(l);if(on) layer.addTo(map);
+ return c;
+}
+const geo=(g,style)=>L.geoJSON(g,{style:()=>style,interactive:false});
+const water=geo(data.water,{color:'#65b2c3',weight:2,fillOpacity:.65}).addTo(map);
+geo(data.rail,{color:'#3a4456',weight:2,dashArray:'6,4'}).addTo(map);
+geo(data.admin,{color:'#6c7e7c',weight:1.2,fill:false}).addTo(map);
+L.rectangle(bb(data.outer),{color:'#44605f',weight:2,fill:false,interactive:false}).addTo(map);
+L.rectangle(bb(data.core),{color:'#172a45',weight:2,fill:false,dashArray:'7,5',interactive:false}).addTo(map);
+label(geo(data.roads,{color:'#647170',opacity:.50,weight:1.2}),'徒歩道路','#697777',true);
+const colors=['#8cc9ef','#4c9ed5','#2464bc','#49419a','#763886','#3a194a'];
+function hazards(key,cols,title,on,desc){
+ const group=L.layerGroup();
+ for(const [rank,geom] of data[key]){
+  const c=cols[rank-1];
+  geo(geom,{stroke:false,fill:true,fillColor:c,fillOpacity:.5}).addTo(group);
+ }
+ const control=label(group,title,cols[1],on);
+ let div=document.createElement('div');desc.forEach((v,i)=>{let s=document.createElement('span');s.className='sw';s.style.background=cols[i];div.append(s,v)});$('legend').appendChild(div);
+ return control;
+}
+const floodLayer=hazards('flood',colors,'洪水の想定浸水深（m）',true,['0–0.5','0.5–3','3–5','5–10','10–20','20以上']);
+const slideLayer=hazards('slide',['#e9aa18','#d04429','#b8966e','#945344'],'土砂災害区域',false,['警戒','特別警戒','指定前・警戒','指定前・特別']);
+label(geo(data.flagged,{color:'#bd2870',opacity:.95,weight:3}),'区域と重なる橋・トンネル等','#bd2870',false);
+let stationNames=new Set();
+for(const [name,xy] of data.stations){
+ L.circleMarker(latlng(xy),{radius:5,color:'#152a43',fillOpacity:1}).bindTooltip(name+'駅',{permanent:true,className:'station'}).addTo(map);
+ if(!stationNames.has(name))btn(name,()=>map.setView(latlng(xy),16),'zoom');stationNames.add(name)
+}
+if(data.bus.length){
+ const g=L.layerGroup();
+ for(const f of data.bus){
+  let txt=document.createElement('span');txt.textContent=(f.properties.name||'名称なし')+'（OSM・未照合）';
+  L.circleMarker(latlng(f.geometry.coordinates),{radius:4,color:'#493cb1',fillOpacity:.95}).bindPopup(txt).addTo(g)
+ }
+ label(g,'バス停候補（OSM・未照合）','#493cb1',false)
+}
+const pins=L.layerGroup().addTo(map),comparison=L.layerGroup().addTo(map);
+map.on('popupclose',()=>comparison.clearLayers());
+function render(){
+ pins.clearLayers();comparison.clearLayers();$('results').replaceChildren();
+ let role=$('role').value,risk=$('risk').value,term=$('find').value.trim(),em=role==='emergency_sites';
+ $('risk').disabled=!em;
+ let n=0;
+ for(const f of data[role]){
+  let q=f.properties;
+  if((em && risk && q[risk]!==true)||($('issues').checked&&!q.review_required)||!(q.name+q.address).includes(term))continue;
+  n++;
+  let xy=latlng(f.geometry.coordinates);
+  let el=document.createElement('div');
+  const val=b=>b===true?'○':b===false?'－':'不明';
+  el.textContent=[q.name,q.address,em?'洪水 '+val(q.flood)+'　土砂 '+val(q.slide)+'　地震 '+val(q.quake):q.eligible_group||'指定避難所',
+    q.notes,q.restriction,q.review_reasons,'徒歩道路まで直線 '+q.nearest_edge_m+' m',
+    Number.isFinite(q.city_distance_m)?'市の候補点との距離 '+q.city_distance_m+' m':'','GSI '+q.common_id].filter(Boolean).join('\n');
+  const pin=L.circleMarker(xy,{radius:6,color:'white',weight:1.6,fillColor:q.review_required?'#b0551b':'#00685f',fillOpacity:1}).bindPopup(el).addTo(pins);
+  pin.on('popupopen',()=>{
+   comparison.clearLayers();
+   if(Number.isFinite(q.city_lon)&&Number.isFinite(q.city_lat)){
+    const other=[q.city_lat,q.city_lon];
+    L.polyline([xy,other],{interactive:false,color:'#661fb7',dashArray:'4 5',weight:2}).addTo(comparison);
+    L.circleMarker(other,{radius:8,color:'#661fb7',fill:false,weight:3,interactive:false}).addTo(comparison)
+   }
+  });
+  const b=btn(q.name,()=>{map.setView(xy,17,{animate:false});pin.openPopup()},'results');
+  const span=document.createElement('span');span.textContent=q.review_reasons||q.address;b.appendChild(span)
+ }
+ $('count').textContent=n+'件を表示 ／ 全'+data[role].length+'件';
+}
+for(const id of ['role','risk','find','issues'])$(id).addEventListener('input',render);
+render();
+if(data.route_review){
+ const review=data.route_review;
+ document.title='Safe Root｜本厚木駅からの徒歩経路試算';
+ document.querySelector('h1').textContent='本厚木駅からの徒歩経路試算';
+ $('route-review').hidden=false;
+ const origin=$('route-origin'),event=$('route-event'),site=$('route-site');
+ const routes=L.layerGroup().addTo(map);
+ const option=({id,name})=>new Option(name,id);
+ origin.replaceChildren(...review.origins.map(option));
+ function facilities(){
+  const previous=site.value;
+  const available=review.trials.filter(row=>row.origin_id===origin.value&&row.event===event.value);
+  site.replaceChildren(...review.sites.filter(p=>available.some(row=>row.site_id===p.id)).map(option));
+  if(available.some(row=>row.site_id===previous)) site.value=previous;
+ }
+ const messages={
+  destination_zone_contact:'施設の代表点または道路接続点が想定区域に接触するため、この条件の候補はありません。',
+  no_single_exit:'想定区域から一度だけ出て、再進入せずに到達する候補はありません。',
+  no_route_under_trial_constraints:'収録区域への接触を除外した条件で経路候補はありません。',
+  origin_zone_contact:'出発側が想定区域に接触するため、この条件の候補はありません。'
+ };
+ function updateRoute(){
+  routes.clearLayers();
+  const start=review.origins.find(p=>p.id===origin.value),end=review.sites.find(p=>p.id===site.value);
+  const result=review.trials.find(row=>row.origin_id===origin.value&&row.event===event.value&&row.site_id===site.value);
+  if(!result||!start||!end){$('route-status').textContent='判定データがありません。';return;}
+  const locations=[latlng(start.point),latlng(end.point)];
+  if(result.line){
+   const line=result.line.map(latlng);
+   L.polyline(line,{color:'white',weight:8,interactive:false}).addTo(routes);
+   L.polyline(line,{color:'#136b62',weight:5,interactive:false}).addTo(routes);
+   locations.push(...line);
+   if(result.in_zone) L.polyline(result.in_zone.map(latlng),{color:'#aa3052',weight:5,dashArray:'7 6',interactive:false}).addTo(routes);
+   const metres=mm=>Math.round(mm/1000).toLocaleString('ja')+' m';
+   $('route-status').textContent=result.in_zone
+    ? '区域から一度退出する試算　約 '+metres(result.distance_mm)+'（想定区域内 約 '+metres(result.overlap_mm)+'）'
+    : '収録した土砂災害区域との接触を除外した試算　約 '+metres(result.distance_mm);
+  }else $('route-status').textContent=messages[result.status]||'この条件の候補はありません。';
+  for(const [point,color,title] of [[start,'#144e98','出発口'],[end,'#92306e','施設']]){
+   const popup=document.createElement('span');
+   popup.textContent=title+'　'+point.name;
+   L.circleMarker(latlng(point.point),{radius:7,color:'white',weight:2,fillColor:color,fillOpacity:1})
+    .bindPopup(popup).addTo(routes);
+  }
+  map.fitBounds(locations,{padding:[30,30],maxZoom:17,animate:false});
+ }
+ function changeEvent(){
+  floodLayer.checked=event.value==='flood';floodLayer.onchange();
+  slideLayer.checked=event.value==='slide';slideLayer.onchange();
+  facilities();updateRoute();
+ }
+ event.onchange=changeEvent;
+ origin.onchange=()=>{facilities();updateRoute()};
+ site.onchange=updateRoute;
+ changeEvent();
+}
+</script></body></html>

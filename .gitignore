@@ -1,0 +1,11 @@
+# Local Python environments and generated files
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.local
+/backend/database/*.db
+/backend/database/*.sqlite*
+/trial-route-*.json
